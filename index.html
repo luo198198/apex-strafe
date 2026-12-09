@@ -1,0 +1,2260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>横移压枪 · 音游判定版</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Apex 横移压枪训练器：长按判定、音游反馈、22 把武器 pattern。非官方粉丝工具。">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23ff8a3d'/><text x='16' y='23' font-size='18' font-family='Arial,sans-serif' font-weight='bold' text-anchor='middle' fill='%231b0d03'>A</text></svg>">
+
+<style>
+/* ============ 横移压枪 · 音游判定版 ============ */
+:root{
+  --bg:#07090d;
+  --panel:#0e1219;
+  --panel2:#121826;
+  --line:#1e2736;
+  --line2:#27323f;
+  --text:#e8eef8;
+  --dim:#8b98ab;
+  --dim2:#5f6c7e;
+  --accent:#ff8a3d;
+  --accent2:#ffb070;
+  --teal:#2fd6c4;
+  --gold:#ffd166;
+  --great:#5fe3a1;
+  --good:#9fb3c8;
+  --miss:#ff5d6c;
+  --wrong:#ff8a3d;
+  --mono:ui-monospace,"Cascadia Mono","Consolas",monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:"Microsoft YaHei UI","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  font-size:13px;overflow:hidden;user-select:none;
+  background:
+    radial-gradient(1100px 600px at 50% -10%,rgba(255,138,61,.10),transparent 60%),
+    radial-gradient(900px 500px at 100% 100%,rgba(47,214,196,.06),transparent 60%),
+    var(--bg);
+}
+button{font-family:inherit;color:inherit}
+.app{
+  height:100vh;display:grid;gap:12px;padding:12px 14px;
+  grid-template-columns:312px minmax(520px,1fr) 332px;
+  grid-template-rows:52px 1fr;
+}
+.topbar{
+  grid-column:1/-1;display:flex;align-items:center;gap:14px;
+  padding:0 6px;
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.4px}
+.brand .logo{
+  width:26px;height:26px;border-radius:7px;display:grid;place-items:center;
+  background:linear-gradient(145deg,#ff8a3d,#c64d0e);
+  box-shadow:0 0 18px rgba(255,138,61,.45);
+  font-size:14px;color:#1b0d03;font-weight:900;
+}
+.brand small{color:var(--dim);font-weight:400;letter-spacing:0;font-size:12px;margin-left:6px}
+.topbar .spacer{flex:1}
+.pill{
+  display:flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--dim);
+  font-size:12px;white-space:nowrap;
+}
+.pill b{color:var(--text);font-weight:600}
+.dot{width:7px;height:7px;border-radius:50%;background:#44506277;box-shadow:0 0 0 3px #44506222}
+.dot.on{background:var(--great);box-shadow:0 0 10px var(--great)}
+.dot.warn{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.dot.err{background:var(--miss)}
+.btn{
+  border:1px solid var(--line2);background:linear-gradient(180deg,#171e2b,#111722);
+  color:var(--text);border-radius:9px;padding:8px 13px;cursor:pointer;
+  font-size:12.5px;transition:.15s;white-space:nowrap;
+}
+.btn:hover{border-color:#3a4a5e;background:#1a2331}
+.btn:active{transform:translateY(1px)}
+.btn.primary{
+  background:linear-gradient(180deg,#ff9d55,#f0761f);border-color:#ffb277;color:#241000;
+  font-weight:700;box-shadow:0 6px 20px -6px rgba(255,138,61,.65);
+}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ---------- panels ---------- */
+.panel{
+  background:linear-gradient(180deg,rgba(20,27,38,.85),rgba(12,16,23,.9));
+  border:1px solid var(--line);border-radius:14px;
+  padding:14px 14px;overflow:auto;position:relative;
+  scrollbar-width:thin;scrollbar-color:#2a3647 transparent;
+}
+.panel::-webkit-scrollbar{width:8px}
+.panel::-webkit-scrollbar-thumb{background:#25303f;border-radius:4px}
+.sec{margin-bottom:16px}
+.sec:last-child{margin-bottom:2px}
+.sec h3{
+  margin:0 0 9px;font-size:11px;font-weight:700;letter-spacing:1.6px;color:var(--dim);
+  text-transform:uppercase;display:flex;align-items:center;gap:8px;
+}
+.sec h3::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,var(--line),transparent)}
+
+/* weapon grid */
+.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;max-height:308px;overflow-y:auto;padding-right:3px}
+.wgrid::-webkit-scrollbar{width:6px}
+.wgrid::-webkit-scrollbar-thumb{background:#25303f;border-radius:3px}
+.wbtn{
+  position:relative;text-align:left;border:1px solid var(--line);border-radius:10px;
+  background:#0f141d;padding:8px 9px;cursor:pointer;transition:.15s;overflow:hidden;
+}
+.wbtn .nm{font-weight:700;font-size:13px;letter-spacing:.2px;display:flex;align-items:center;gap:5px}
+.wbtn .am{width:6px;height:6px;border-radius:2px;display:block;flex:none}
+.wgroup{grid-column:1/-1;font-size:10px;letter-spacing:1.4px;color:var(--dim2);padding:6px 2px 1px}
+.wbtn .sub{color:var(--dim2);font-size:10.5px;margin-top:1px;font-family:var(--mono)}
+.wbtn:hover{border-color:#35455a;background:#131a26}
+.wbtn.on{
+  border-color:#7a4a22;background:linear-gradient(160deg,#2a1a0e,#1a1310);
+  box-shadow:inset 0 0 0 1px #ff8a3d33,0 0 18px -6px #ff8a3d55;
+}
+.wbtn.on .nm{color:var(--accent2)}
+.wbtn.on::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent)}
+
+/* fields */
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 0}
+.row label{color:var(--dim);font-size:12px}
+.seg{display:flex;background:#0b0f16;border:1px solid var(--line);border-radius:9px;padding:2px;gap:2px}
+.seg button{
+  border:0;background:transparent;color:var(--dim);padding:5px 9px;border-radius:7px;
+  font-size:12px;cursor:pointer;transition:.12s;
+}
+.seg button.on{background:#243040;color:#fff;box-shadow:0 1px 0 #ffffff12 inset}
+.seg button:hover:not(.on){color:var(--text)}
+select,input[type=text],input[type=number]{
+  background:#0b0f16;border:1px solid var(--line);color:var(--text);border-radius:8px;
+  padding:6px 8px;font-family:inherit;font-size:12px;outline:none;
+}
+select:focus,input:focus{border-color:#4a5f7a}
+input[type=range]{-webkit-appearance:none;width:100%;height:18px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#1d2634}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:13px;height:13px;border-radius:50%;margin-top:-4.5px;
+  background:linear-gradient(180deg,#ffb070,#ff8a3d);box-shadow:0 0 8px #ff8a3d88;border:0;
+}
+.chk{display:flex;align-items:center;gap:7px;color:var(--dim);font-size:12px;cursor:pointer}
+.chk input{accent-color:var(--accent);width:14px;height:14px}
+.hint{color:var(--dim2);font-size:11px;line-height:1.55}
+code.k{
+  font-family:var(--mono);background:#0b0f16;border:1px solid var(--line);border-radius:5px;
+  padding:1px 5px;color:#c8d4e4;font-size:11px;
+}
+
+/* ---------- stage ---------- */
+.stage{
+  position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  background:
+    radial-gradient(700px 380px at 50% 8%,rgba(255,138,61,.06),transparent 65%),
+    radial-gradient(500px 300px at 50% 100%,rgba(47,214,196,.05),transparent 70%),
+    #0a0d13;
+  display:flex;flex-direction:column;min-height:0;
+}
+.stage::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+  background-size:44px 44px;
+  mask-image:radial-gradient(70% 70% at 50% 45%,#000 40%,transparent 100%);
+}
+.stage-head{
+  display:flex;align-items:center;gap:10px;padding:10px 14px;position:relative;z-index:2;
+  border-bottom:1px solid #141b26;background:linear-gradient(180deg,#0d1118,#0b0f15);
+}
+.stage-head .wname{font-weight:800;font-size:14px;letter-spacing:.3px;white-space:nowrap}
+.stage-head .wmeta{color:var(--dim2);font-size:11.5px;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.stage-head .spacer{flex:1}
+.badge{
+  font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid #2b3a4d;
+  color:var(--dim);background:#0d131c;font-family:var(--mono);
+}
+.badge.hot{border-color:#6b3a1a;color:var(--accent2);background:#241407}
+.legend{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--dim);margin-left:4px}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:3px;display:block}
+.canvas-wrap{position:relative;flex:1;min-height:0}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.judge-pop{
+  position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);
+  font-weight:900;letter-spacing:3px;font-size:34px;pointer-events:none;
+  text-shadow:0 0 24px currentColor;opacity:0;
+}
+.judge-pop.show{animation:pop .5s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes pop{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}
+  22%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}
+  55%{opacity:1;transform:translate(-50%,-58%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-72%) scale(.98)}
+}
+.hud-stats{
+  display:flex;gap:10px;padding:9px 14px;position:relative;z-index:2;
+  border-top:1px solid #141b26;background:linear-gradient(0deg,#0d1118,#0b0f15);
+  align-items:center;
+}
+.stat{display:flex;flex-direction:column;min-width:64px}
+.stat .lbl{font-size:10px;color:var(--dim2);letter-spacing:1px}
+.stat .val{font-family:var(--mono);font-size:18px;font-weight:700;line-height:1.15}
+.stat .val small{font-size:11px;color:var(--dim2);font-weight:400}
+.hud-stats .spacer{flex:1}
+.startbox{display:flex;align-items:center;gap:10px;position:relative;z-index:2}
+.startbox .btn{height:40px;padding:0 26px;font-size:14px;border-radius:11px}
+.overlay-layer{position:absolute;inset:0;pointer-events:none;z-index:3}
+
+/* ---------- right ---------- */
+.kv{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #1a2431;font-size:12px}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--dim)}
+.kv b{font-family:var(--mono);font-weight:600}
+.combo-big{display:flex;align-items:baseline;gap:8px}
+.combo-big .n{font-family:var(--mono);font-size:42px;font-weight:800;line-height:1;letter-spacing:-1px}
+.combo-big .x{color:var(--dim2);font-size:11px;letter-spacing:2px}
+.acc-big{font-family:var(--mono);font-size:30px;font-weight:800;letter-spacing:-.5px}
+.acc-big small{font-size:12px;color:var(--dim2);font-weight:400}
+.bias{position:relative;height:46px;margin-top:6px}
+.bias .track{position:absolute;left:0;right:0;top:15px;height:4px;border-radius:2px;
+  background:linear-gradient(90deg,#ff5d6c55,#5f6c7e33 35%,#5f6c7e33 65%,#ff5d6c55)}
+.bias .track::after{content:"";position:absolute;left:50%;top:-4px;width:2px;height:12px;background:#5f6c7e;border-radius:1px}
+.bias .needle{
+  position:absolute;top:6px;left:50%;width:10px;height:10px;border-radius:50%;
+  background:var(--gold);box-shadow:0 0 12px var(--gold);transform:translateX(-50%);
+  transition:left .25s ease-out;
+}
+.bias .cap{display:flex;justify-content:space-between;font-size:10px;color:var(--dim2);margin-top:30px}
+.grades{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.grade{display:flex;align-items:center;gap:7px;font-size:12px}
+.grade i{width:8px;height:8px;border-radius:2px;display:block}
+.grade b{margin-left:auto;font-family:var(--mono);font-weight:600}
+.runs{display:flex;flex-direction:column;gap:5px}
+.run{display:flex;align-items:center;gap:8px;font-size:11.5px;font-family:var(--mono);color:var(--dim)}
+.run .bar{height:5px;border-radius:3px;background:#27313f;flex:1;overflow:hidden}
+.run .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff8a3d,#ffd166);border-radius:3px}
+.run b{color:var(--text);font-weight:600;min-width:40px;text-align:right}
+
+/* ---------- modal ---------- */
+.modal{
+  position:fixed;inset:0;display:none;place-items:center;z-index:50;
+  background:rgba(4,6,10,.72);backdrop-filter:blur(6px);
+}
+.modal.show{display:grid}
+.card{
+  width:min(720px,92vw);background:linear-gradient(180deg,#131a25,#0c1118);
+  border:1px solid #2a3647;border-radius:18px;padding:22px 24px;
+  box-shadow:0 30px 90px -20px #000,0 0 0 1px #ffffff08 inset;
+  animation:cardIn .25s ease-out;
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+.card h2{margin:0 0 2px;font-size:20px;letter-spacing:.5px}
+.card .sub{color:var(--dim);font-size:12px;margin-bottom:16px}
+.result-head{display:flex;align-items:center;gap:24px;margin-bottom:14px}
+.result-acc{font-family:var(--mono);font-size:52px;font-weight:800;letter-spacing:-2px;line-height:1}
+.result-acc small{font-size:16px;color:var(--dim2)}
+.result-tag{font-size:13px;color:var(--dim)}
+.result-tag b{color:var(--accent2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}
+.res-row{display:flex;justify-content:space-between;border-bottom:1px dashed #1c2634;padding:6px 0;font-size:12.5px}
+.res-row b{font-family:var(--mono)}
+.card-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.spark{width:100%;height:52px;display:block;margin-top:12px}
+
+/* bridge box */
+.bridge{border:1px solid #223044;border-radius:10px;padding:9px 10px;background:#0a0f16}
+.bridge .t{display:flex;align-items:center;gap:7px;font-size:12px;margin-bottom:5px}
+.bridge .t b{font-weight:600}
+.bridge .t .tag{margin-left:auto;font-size:10.5px;color:var(--dim2);font-family:var(--mono)}
+.cmd{font-family:var(--mono);font-size:10.5px;color:#9ecbff;background:#070b11;border:1px solid #16202d;
+  border-radius:7px;padding:6px 8px;word-break:break-all;line-height:1.5;user-select:all}
+
+/* overlay window body (written into PiP doc) */
+.ov-body{margin:0;background:#05070a;overflow:hidden}
+.kbd-tip{display:flex;gap:5px;align-items:center;justify-content:center;color:var(--dim2);font-size:11px;margin-top:8px}
+
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">A</div>
+      <div>横移压枪 <small>RECOIL STRAFE · 音游判定</small></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="pill" id="bridgePill"><span class="dot" id="bridgeDot"></span><span id="bridgeText">游戏内按键桥接：未连接</span></div>
+    <button class="btn ghost" id="btnCalib">延迟校准</button>
+    <button class="btn" id="btnOverlay">打开悬浮窗</button>
+  </header>
+
+  <!-- ================= 左侧控制台 ================= -->
+  <aside class="panel">
+    <div class="sec">
+      <h3>武器节奏</h3>
+      <div class="wgrid" id="wgrid"></div>
+    </div>
+
+    <div class="sec">
+      <h3>节拍</h3>
+      <div class="row" id="patternRow">
+        <label>每段弹数（整匣）</label>
+        <input type="text" id="patternInput" style="width:118px" spellcheck="false">
+      </div>
+      <div class="row">
+        <label>速度</label>
+        <span class="hint" id="bpmInfo" style="font-family:var(--mono)">—</span>
+      </div>
+      <input type="range" id="bpmRange" min="60" max="300" step="1" value="120">
+      <div class="row" id="customRow" style="display:none">
+        <label>自定义 BPM</label>
+        <b id="bpmVal" style="font-family:var(--mono)">120</b>
+      </div>
+      <div class="row" id="magNotesRow" style="display:none">
+        <label>每弹匣拍数</label>
+        <select id="magSel">
+          <option value="4">4 拍</option>
+          <option value="6" selected>6 拍</option>
+          <option value="8">8 拍</option>
+          <option value="10">10 拍</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>弹匣数</label>
+        <select id="magCountSel">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4" selected>4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>换弹间隔</label>
+        <select id="reloadSel">
+          <option value="1500">1.5s</option>
+          <option value="2500" selected>2.5s</option>
+          <option value="3500">3.5s</option>
+          <option value="4500">4.5s</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>换弹后预备</label>
+        <select id="prepSel">
+          <option value="0">0 拍</option>
+          <option value="2">2 拍</option>
+          <option value="3" selected>3 拍</option>
+          <option value="4">4 拍</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>练习速度</label>
+        <div class="seg" id="tempoSeg">
+          <button data-t="0.7">慢</button>
+          <button data-t="0.8" class="on">偏慢</button>
+          <button data-t="1">标准</button>
+          <button data-t="1.15">快</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>判定</h3>
+      <div class="row">
+        <label>严格度</label>
+        <div class="seg" id="diffSeg">
+          <button data-d="strict">严格</button>
+          <button data-d="std" class="on">标准</button>
+          <button data-d="loose">宽松</button>
+        </div>
+      </div>
+      <div class="hint" id="windowInfo">PERFECT ±40ms · GREAT ±80ms · GOOD ±120ms</div>
+      <div class="row" style="margin-top:10px">
+        <label>提示音量</label>
+        <span class="hint" id="volVal" style="font-family:var(--mono)">80%</span>
+      </div>
+      <input type="range" id="volRange" min="0" max="100" value="80">
+      <div class="row" style="margin-top:6px">
+        <label>音画补偿</label>
+        <span class="hint" id="syncVal" style="font-family:var(--mono)">0ms</span>
+      </div>
+      <input type="range" id="syncRange" min="-150" max="300" step="5" value="0">
+      <div class="hint" style="margin-top:2px">声音比画面慢 → 调大；画面比声音慢 → 调负（蓝牙耳机常见 100–200ms）。</div>
+      <div class="row" style="flex-wrap:wrap;gap:6px">
+        <label class="chk"><input type="checkbox" id="chkHitSound" checked> 判定音效</label>
+        <label class="chk"><input type="checkbox" id="chkHoldTone" checked> 按住持续音</label>
+        <label class="chk"><input type="checkbox" id="chkCount" checked> 开始倒计时</label>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>游戏内判定</h3>
+      <div class="bridge">
+        <div class="t"><span class="dot" id="bridgeDot2"></span><b id="bridgeState">未检测</b><span class="tag" id="bridgeTag">—</span></div>
+        <div class="hint" style="margin-bottom:7px">Apex 全屏时浏览器收不到按键。双击 <code class="k">启动游戏内判定.bat</code> 后，按键由本地桥接捕获，悬浮窗里照样出判定。</div>
+        <div class="cmd" id="bridgeCmd">python keys_bridge.py</div><div class="hint" style="margin-top:4px">部署到网页后可从本站下载：<a href="keys_bridge.py" download style="color:var(--accent2)">keys_bridge.py</a> · <a href="%E5%90%AF%E5%8A%A8%E6%B8%B8%E6%88%8F%E5%86%85%E5%88%A4%E5%AE%9A.bat" download style="color:var(--accent2)">启动游戏内判定.bat</a></div>
+        <div class="hint" id="bridgeLast" style="margin-top:6px">最近按键：—（开桥接后按 A/D 试试）</div>
+        <div class="hint" id="ovStatus" style="margin-top:4px">悬浮窗：未打开</div>
+        <div class="hint" style="margin-top:4px;color:#ffb070">Apex 视频设置要选「无边框窗口」，全屏独占会盖住悬浮窗。</div>
+        <div class="row" style="margin:9px 0 0">
+          <label class="chk"><input type="checkbox" id="chkInGame"> 用桥接按键判定</label>
+          <button class="btn ghost" id="btnBridgeRetry" style="padding:5px 9px;font-size:11px">重新检测</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>操作</h3>
+      <div class="hint">
+        <code class="k">Space</code> 开始/停止 &nbsp; <code class="k">Esc</code> 停止 &nbsp; <code class="k">R</code> 重来 &nbsp; <code class="k">F8</code> 开始/停止（桥接在线时，游戏里也能按）<br>
+        <b style="color:var(--accent2)">按住再换手</b>：一拍按住 A 或 D，到下一拍再松开换另一个键。<br>
+        判定看两件事：<b>按下</b>准不准（±ms），<b>按住</b>够不够久（点一下就松 = 断按）。<br><span style='color:var(--dim2)'>非官方粉丝工具，只监听键盘，不读取/修改游戏。</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= 中央舞台 ================= -->
+  <main class="stage">
+    <div class="stage-head">
+      <div class="wname" id="wname">R-301</div>
+      <div class="wmeta" id="wmeta">810 RPM · 每段 4 发 · 296ms</div>
+      <div class="legend">
+        <span><i style="background:#3d8bfd"></i>左 A</span>
+        <span><i style="background:#ff4757"></i>右 D</span>
+      </div>
+      <div class="spacer"></div>
+      <div class="badge" id="badgeState">待机</div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="scene"></canvas>
+      <div class="judge-pop" id="judgePop"></div>
+      <div class="overlay-layer"></div>
+    </div>
+
+    <div class="hud-stats">
+      <div class="stat"><span class="lbl">COMBO</span><span class="val" id="hudCombo">0</span></div>
+      <div class="stat"><span class="lbl">准确率</span><span class="val" id="hudAcc">—</span></div>
+      <div class="stat"><span class="lbl">偏差</span><span class="val" id="hudOff">—</span></div>
+      <div class="stat"><span class="lbl">进度</span><span class="val" id="hudNotes">0/24</span></div>
+      <div class="stat"><span class="lbl">空拍</span><span class="val" id="hudStray">0</span></div>
+      <div class="spacer"></div>
+      <div class="startbox">
+        <button class="btn primary" id="btnStart">开始 (Space)</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= 右侧数据 ================= -->
+  <aside class="panel">
+    <div class="sec">
+      <h3>本局</h3>
+      <div class="combo-big"><span class="n" id="statCombo">0</span><span class="x">COMBO</span></div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:8px">
+        <div><div class="hint" style="margin-bottom:2px">准确率</div><div class="acc-big" id="statAcc">—<small>%</small></div></div>
+        <div style="text-align:right"><div class="hint" style="margin-bottom:2px">平均偏差</div><div class="acc-big" id="statOff" style="font-size:22px">—</div></div>
+      </div>
+      <div class="bias">
+        <div class="track"></div>
+        <div class="needle" id="biasNeedle" style="left:50%"></div>
+        <div class="cap"><span>偏早</span><span id="biasVal" style="color:var(--dim)">0ms</span><span>偏晚</span></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>判定分布</h3>
+      <div class="grades">
+        <div class="grade"><i style="background:var(--gold)"></i>PERFECT<b id="gPerfect">0</b></div>
+        <div class="grade"><i style="background:var(--great)"></i>GREAT<b id="gGreat">0</b></div>
+        <div class="grade"><i style="background:var(--good)"></i>GOOD<b id="gGood">0</b></div>
+        <div class="grade"><i style="background:var(--miss)"></i>MISS<b id="gMiss">0</b></div>
+        <div class="grade"><i style="background:var(--wrong)"></i>错边<b id="gWrong">0</b></div>
+        <div class="grade"><i style="background:#ff7a45"></i>断按<b id="gBroken">0</b></div>
+        <div class="grade"><i style="background:#5f6c7e"></i>空拍<b id="gStray">0</b></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>左右手</h3>
+      <div class="kv"><span>A · 左</span><b id="lrA">—</b></div>
+      <div class="kv"><span>D · 右</span><b id="lrD">—</b></div>
+      <div class="kv"><span>稳定度 (σ)</span><b id="statStd">—</b></div>
+    </div>
+
+    <div class="sec">
+      <h3>最近成绩</h3>
+      <div class="runs" id="runs"><div class="hint">还没有记录，打完一局会出现在这里。</div></div>
+    </div>
+  </aside>
+</div>
+
+<!-- ================= 结算 ================= -->
+<div class="modal" id="resultModal">
+  <div class="card">
+    <h2>本局结算</h2>
+    <div class="sub" id="resSub">—</div>
+    <div class="result-head">
+      <div class="result-acc" id="resAcc">—<small>%</small></div>
+      <div class="result-tag" id="resTag"></div>
+    </div>
+    <div class="grid2">
+      <div>
+        <div class="res-row"><span>PERFECT</span><b id="resPerfect">0</b></div>
+        <div class="res-row"><span>GREAT</span><b id="resGreat">0</b></div>
+        <div class="res-row"><span>GOOD</span><b id="resGood">0</b></div>
+      </div>
+      <div>
+        <div class="res-row"><span>MISS / 错边</span><b id="resMiss">0</b></div>
+        <div class="res-row"><span>断按（松开太早）</span><b id="resBroken">0</b></div>
+        <div class="res-row"><span>空拍</span><b id="resStray">0</b></div>
+        <div class="res-row"><span>最大连击</span><b id="resCombo">0</b></div>
+      </div>
+      <div>
+        <div class="res-row"><span>平均按下偏差</span><b id="resOff">—</b></div>
+        <div class="res-row"><span>平均松手偏差</span><b id="resTail">—</b></div>
+        <div class="res-row"><span>稳定度 σ</span><b id="resStd">—</b></div>
+      </div>
+      <div>
+        <div class="res-row"><span>左手 / 右手</span><b id="resLR">—</b></div>
+        <div class="res-row"><span>判定窗口</span><b id="resWin">—</b></div>
+      </div>
+    </div>
+    <canvas class="spark" id="resTrend" width="640" height="52"></canvas>
+    <div class="card-actions">
+      <button class="btn ghost" id="btnResClose">关闭</button>
+      <button class="btn primary" id="btnResAgain">再来一局</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 校准 ================= -->
+<div class="modal" id="calibModal">
+  <div class="card" style="width:min(520px,92vw)">
+    <h2>延迟校准</h2>
+    <div class="sub">跟着节拍敲 <code class="k">A</code> 或 <code class="k">D</code> 共 16 拍。系统会测出你“听到拍 → 按下”的平均延迟，并从判定里扣掉。</div>
+    <div style="display:flex;align-items:baseline;gap:10px;margin:14px 0">
+      <div class="acc-big" id="calibVal" style="font-size:40px">—</div>
+      <div class="hint">ms（当前已保存：<span id="calibSaved">0</span>ms）</div>
+    </div>
+    <div class="hint" id="calibTip">点“开始校准”，先听 3 拍，再跟着敲。</div>
+    <div class="card-actions">
+      <button class="btn ghost" id="calibReset">清零</button>
+      <button class="btn" id="calibGo">开始校准</button>
+      <button class="btn primary" id="calibApply" disabled>应用</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   横移压枪 · 音游判定版
+   AudioContext 主时钟 + 长按判定（开头 / 保持 / 换手）
+   ============================================================ */
+'use strict';
+
+const $ = (s, r = document) => r.querySelector(s);
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const nowPerf = () => performance.now();
+const fmtOff = v => (v > 0 ? '+' : '') + Math.round(v) + 'ms';
+
+/* ---------------- 武器预设 ---------------- */
+/* 数据来自 ahn99 的 Strafe Patterns Of All Weapons With Recoil in Apex Legends
+   （Tab 1, Last Updated 01.12.2026）
+   shots: 该方向段打几发；dirs: 该段按哪个方向；times: 文档里给出的段时长（秒，可选）
+   没给 times 的段，时长 = shots × 60/RPM */
+const WEAPONS = [
+  { id: 'alternator', name: 'Alternator', ammo: 'light', rpm: 600, shots: [11, 6, 8, 4], dirs: 'LRLR' },
+  { id: 'r301', name: 'R-301', ammo: 'light', rpm: 810, shots: [12, 7, 12], dirs: 'RLR' },
+  { id: 'r99', name: 'R-99', ammo: 'light', rpm: 1080, shots: [8, 5, 5, 4, 5], dirs: 'RLRLR' },
+  { id: 're45', name: 'RE-45', ammo: 'light', rpm: 750, shots: [26], dirs: 'R' },
+  { id: 're45e', name: 'RE-45 (Elite)', ammo: 'light', rpm: 720, shots: [3, 3, 3, 3, 3, 3, 3, 3, 3], dirs: 'RLRLRLRLR' },
+  { id: 'spitfire', name: 'Spitfire', ammo: 'light', rpm: 540, shots: [5, 6, 10, 13, 12, 4], dirs: 'LRLRLR' },
+
+  { id: 'car', name: 'C.A.R.', ammo: 'heavy', rpm: 930, shots: [8, 7, 4, 5, 6], dirs: 'LRLRL' },
+  { id: 'flatline', name: 'Flatline', ammo: 'heavy', rpm: 600, shots: [7, 5, 11, 6], dirs: 'LRLR' },
+  { id: 'flatlinepb', name: 'Flatline (Paintball)', ammo: 'heavy', rpm: 600, shots: [7, 6, 10, 8], dirs: 'LRLR' },
+  { id: 'hemlok', name: 'Hemlok (Burst)', ammo: 'heavy', rpm: 475, shots: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3], dirs: 'LLRRLLRRLL' },
+  { id: 'hemloke', name: 'Hemlok (Elite)', ammo: 'heavy', rpm: 475, shots: [11, 3, 7, 4, 4], dirs: 'LRLRL' },
+  { id: 'prowler', name: 'Prowler (Burst)', ammo: 'heavy', rpm: 713, shots: [5, 5, 5, 5, 5, 5, 5], dirs: 'LRLRLRL' },
+  { id: 'prowlera', name: 'Prowler (Auto)', ammo: 'heavy', rpm: 713, shots: [14, 9, 5, 7], dirs: 'LRLR' },
+  { id: 'rampage', name: 'Rampage', ammo: 'heavy', rpm: 300, shots: [4, 6, 30], dirs: 'LRL', times: [0.62, 1.23, 6.10] },
+  { id: 'rampaget', name: 'Rampage (Thermite)', ammo: 'heavy', rpm: 300, shots: [4, 6, 30], dirs: 'LRL', times: [0.45, 0.94, 4.60] },
+
+  { id: 'devotion', name: 'Devotion', ammo: 'energy', rpm: 900, shots: [3, 15, 22, 8], dirs: 'RLRL', times: [0.50, 1.19, 1.45, 0.53] },
+  { id: 'devotiont', name: 'Devotion (Turbo)', ammo: 'energy', rpm: 900, shots: [3, 15, 22, 8], dirs: 'RLRL', times: [0.27, 1.08, 1.40, 0.76] },
+  { id: 'havoc', name: 'HAVOC', ammo: 'energy', rpm: 672, shots: [5, 4, 7, 13], dirs: 'RLRL' },
+  { id: 'lstar', name: 'L-STAR', ammo: 'energy', rpm: 600, shots: [4, 36], dirs: 'LR' },
+  { id: 'nemesis', name: 'Nemesis', ammo: 'energy', rpm: 727, shots: [4, 4, 4, 4, 4, 4, 4, 4], dirs: 'RLRLRLRL' },
+  { id: 'volt', name: 'Volt', ammo: 'energy', rpm: 720, shots: [10, 5, 3, 9], dirs: 'RLRL' },
+  { id: 'voltpb', name: 'Volt (Paintball)', ammo: 'energy', rpm: 720, shots: [10, 6, 3, 10], dirs: 'RLRL' },
+
+  { id: 'custom', name: '自定义 BPM', ammo: 'free', rpm: 120, shots: null },
+];
+const AMMO_META = {
+  light:  { label: '轻型', color: '#f2c14e' },
+  heavy:  { label: '重型', color: '#7fd1ae' },
+  energy: { label: '能量', color: '#7ca6ff' },
+  free:   { label: '自由', color: '#8b98ab' },
+};
+
+const WINDOWS = { strict: [25, 50, 80], std: [40, 80, 120], loose: [60, 110, 170] };
+const GRADE_COLOR = {
+  perfect: '#ffd166', great: '#5fe3a1', good: '#9fb3c8',
+  miss: '#ff5d6c', wrong: '#ff8a3d', stray: '#7c8899', broken: '#ff7a45'
+};
+const SIDE_COLOR = { L: '#3d8bfd', R: '#ff4757' };
+
+/* ---------------- 设置 ---------------- */
+const S = {
+  weaponId: 'r301',
+  pattern: '',
+  difficulty: 'std',
+  magNotes: 6,
+  mags: 4,
+  reloadMs: 2500,
+  prepBeats: 3,
+  tempo: 0.8,
+  volume: 0.8,
+  syncMs: 0,
+  hitSound: true,
+  holdTone: true,
+  countdown: true,
+  customBpm: 120,
+  startSide: 'L',
+  calib: 0,
+  inGame: false,
+};
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem('rst.settings');
+    if (raw) Object.assign(S, JSON.parse(raw));
+  } catch (e) { /* ignore */ }
+  if (!WEAPONS.some(w => w.id === S.weaponId)) S.weaponId = 'r301';
+  const w = currentWeapon();
+  S.pattern = w.id === 'custom' ? '' : (w.shots || []).join(' ');   // 始终用文档数据，避免旧缓存
+}
+function saveSettings() {
+  try { localStorage.setItem('rst.settings', JSON.stringify(S)); } catch (e) {}
+}
+function currentWeapon() { return WEAPONS.find(w => w.id === S.weaponId) || WEAPONS[0]; }
+
+/* ---------------- 音频 ---------------- */
+let AC = null, MASTER = null;
+
+function ensureAudio() {
+  if (!AC) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    AC = new Ctx({ latencyHint: 'interactive' });
+    MASTER = AC.createGain();
+    MASTER.gain.value = S.volume;
+    MASTER.connect(AC.destination);
+  }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function setVolume(v) {
+  S.volume = v;
+  if (MASTER) MASTER.gain.value = v;
+}
+
+/* 已排程的振荡器，停止时要能立刻掐掉（否则按停止声音还在响） */
+const liveNodes = [];
+function killScheduled() {
+  const now = AC ? AC.currentTime : 0;
+  for (const o of liveNodes) { try { o.stop(now + 0.005); } catch (e) {} }
+  liveNodes.length = 0;
+}
+
+function blip(at, freq, dur, vol, pan, type) {
+  if (!AC) return;
+  const t = Math.max(at, AC.currentTime + 0.002);
+  const o = AC.createOscillator();
+  const g = AC.createGain();
+  const p = AC.createStereoPanner();
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t + 0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  p.pan.value = clamp(pan || 0, -1, 1);
+  o.connect(g); g.connect(p); p.connect(MASTER);
+  o.start(t); o.stop(t + dur + 0.03);
+  liveNodes.push(o);
+  o.onended = () => { const i = liveNodes.indexOf(o); if (i >= 0) liveNodes.splice(i, 1); };
+}
+
+/* 视觉时钟：补偿扬声器/耳机输出延迟，让画面和听到的声音对齐 */
+function audioLatency() {
+  if (!AC) return 0;
+  const lat = (typeof AC.outputLatency === 'number' && AC.outputLatency > 0)
+    ? AC.outputLatency
+    : (AC.baseLatency || 0);
+  return clamp(lat, 0, 0.5);
+}
+function visualClock() {
+  if (!AC) return 0;
+  return AC.currentTime - audioLatency() - (Number(S.syncMs) || 0) / 1000;
+}
+
+/* A/D 用音高 + 声像双重区分 */
+function cueSound(at, dir) {
+  if (!AC) return;
+  blip(at, dir === 'L' ? 622 : 932, 0.075, 0.42 * S.volume + 0.02, dir === 'L' ? -0.6 : 0.6, 'triangle');
+  blip(at, dir === 'L' ? 311 : 466, 0.05, 0.12, dir === 'L' ? -0.3 : 0.3, 'sine');
+}
+
+/* 按住期间的持续音：A 低音在左，D 高音在右，长度 = 这一段要按住的时间 */
+function holdTone(at, dur, dir) {
+  if (!AC || !S.holdTone) return;
+  const t = Math.max(at, AC.currentTime + 0.003);
+  const d = Math.max(0.14, dur);
+  const f = dir === 'L' ? 440 : 660;        // A=440Hz，D=660Hz（完全五度）
+  const o1 = AC.createOscillator();
+  const o2 = AC.createOscillator();
+  const g = AC.createGain();
+  const p = AC.createStereoPanner();
+  o1.type = 'triangle'; o1.frequency.setValueAtTime(f, t);
+  o2.type = 'sine'; o2.frequency.setValueAtTime(f * 2, t);
+  const holdEnd = Math.max(t + 0.06, t + d - 0.1);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.11, t + 0.035);
+  g.gain.setValueAtTime(0.11, holdEnd);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  p.pan.value = dir === 'L' ? -0.5 : 0.5;
+  o1.connect(g); o2.connect(g); g.connect(p); p.connect(MASTER);
+  const stop = t + d + 0.06;
+  o1.start(t); o1.stop(stop);
+  o2.start(t); o2.stop(stop);
+  liveNodes.push(o1, o2);
+  o1.onended = o2.onended = () => {
+    const i = liveNodes.indexOf(o1); if (i >= 0) liveNodes.splice(i, 1);
+    const j = liveNodes.indexOf(o2); if (j >= 0) liveNodes.splice(j, 1);
+  };
+}
+function judgeSound(grade, dir) {
+  if (!S.hitSound || !AC) return;
+  const t = AC.currentTime + 0.001;
+  const pan = dir === 'L' ? -0.35 : 0.35;
+  if (grade === 'perfect') { blip(t, 1568, 0.13, 0.5, pan, 'sine'); blip(t, 3136, 0.07, 0.14, pan, 'sine'); }
+  else if (grade === 'great') { blip(t, 1175, 0.11, 0.44, pan, 'sine'); }
+  else if (grade === 'good') { blip(t, 880, 0.1, 0.36, pan, 'triangle'); }
+  else if (grade === 'miss') { blip(t, 138, 0.17, 0.42, pan, 'sawtooth'); }
+  else if (grade === 'wrong') { blip(t, 196, 0.16, 0.4, 0, 'sawtooth'); }
+  else if (grade === 'broken') { blip(t, 300, 0.1, 0.3, pan, 'square'); blip(t, 150, 0.14, 0.22, pan, 'sawtooth'); }
+  else { blip(t, 175, 0.06, 0.16, 0, 'square'); }
+}
+function countBeep(at, n) { blip(at, n === 0 ? 1320 : 880, 0.09, 0.32, 0, 'sine'); }
+
+/* ---------------- 节拍构建 ---------------- */
+function parsePattern(text, fallback) {
+  const arr = String(text || '').split(/[\s,，]+/).map(Number)
+    .filter(n => Number.isFinite(n) && n >= 1 && n <= 60);
+  return arr.length ? arr : fallback.slice();
+}
+
+function buildSequence() {
+  const w = currentWeapon();
+  const isCustom = w.id === 'custom';
+  const bpm = isCustom ? clamp(S.customBpm || 120, 40, 300) : w.rpm;
+  const perShot = 60000 / bpm;
+  const tempo = clamp(Number(S.tempo) || 1, 0.4, 1.6);
+  const magCount = clamp(Number(S.mags) || 4, 1, 6);
+  const reload = clamp(Number(S.reloadMs) || 2500, 300, 6000) / 1000;
+  const prepBeats = clamp(Number(S.prepBeats) || 0, 0, 4);
+
+  // 一个弹匣的段落序列（方向 + 发数 + 时长）
+  const segs = [];
+  if (isCustom) {
+    const n = clamp(Number(S.magNotes) || 6, 2, 16);
+    let side = S.startSide === 'L' ? 'L' : 'R';
+    for (let i = 0; i < n; i++) {
+      segs.push({ shots: 1, dir: side, dur: 60 / bpm });
+      side = side === 'L' ? 'R' : 'L';
+    }
+  } else {
+    const shots = parsePattern(S.pattern || (w.shots || []).join(' '), w.shots || [4]);
+    for (let i = 0; i < shots.length; i++) {
+      const dur = (w.times && w.times[i] != null) ? w.times[i] : shots[i] * perShot / 1000;
+      const dir = (w.dirs && w.dirs[i]) || (i % 2 ? 'R' : 'L');
+      segs.push({ shots: shots[i], dir, dur });
+    }
+  }
+  const beat = segs.reduce((a, s) => a + s.dur, 0) / Math.max(1, segs.length) / tempo;
+
+  const notes = [];
+  const mags = [];
+  let t = 0;
+
+  for (let m = 0; m < magCount; m++) {
+    if (m > 0) {
+      const prev = mags[m - 1];
+      prev.prepStart = t + reload;                          // 换弹：没有节拍
+      t += reload + prepBeats * beat;                       // 预备：数拍子
+      prev.nextStart = t;
+    }
+    const start = t;
+    for (const s of segs) {
+      const dur = s.dur / tempo;                            // tempo<1 = 更慢的练习速度
+      notes.push({
+        i: notes.length, at: t, dur, dir: s.dir, mag: m,
+        resolved: false, offset: null, grade: null,
+        pressed: false, released: false, pressAt: 0, releaseAt: 0,
+        tailOff: null, coverage: null, broken: false
+      });
+      t += dur;
+    }
+    mags.push({ start, end: t, nextStart: 0, prepStart: 0, beat });
+  }
+
+  const interval = notes.length ? notes.reduce((a, n) => a + n.dur, 0) / notes.length : 0.3;
+  return { notes, mags, total: t, interval, bpm, perShot, tempo };
+}
+
+function windowsFor(intervalSec) {
+  const [p, g, o] = WINDOWS[S.difficulty] || WINDOWS.std;
+  const cap = intervalSec * 1000 * 0.45;
+  let pp = p, gg = g, oo = o;
+  if (oo > cap) { const k = cap / oo; pp *= k; gg *= k; oo = cap; }
+  return { perfect: pp, great: gg, good: oo };
+}
+
+/* ---------------- 运行态 ---------------- */
+const run = {
+  active: false,
+  finished: false,
+  notes: [],
+  mags: [],
+  total: 0,
+  t0: 0,
+  offset: 0,
+  results: [],
+  combo: 0,
+  maxCombo: 0,
+  counts: { perfect: 0, great: 0, good: 0, miss: 0, wrong: 0, stray: 0, broken: 0 },
+  effects: [],
+  lastJudge: null,
+  win: { perfect: 40, great: 80, good: 120 },
+  interval: 0.3,
+  startedAt: 0,
+};
+
+let uiDirty = true;
+
+/* ---------------- 开始 / 停止 ---------------- */
+function startRun() {
+  if (run.active) { stopRun(); return; }
+  ensureAudio();
+  if (AC.state === 'suspended') AC.resume();
+  killScheduled();
+
+  const seq = buildSequence();
+  run.notes = seq.notes;
+  run.mags = seq.mags;
+  run.total = seq.total;
+  run.interval = seq.interval;
+  run.win = windowsFor(seq.interval);
+  run.results = [];
+  run.combo = 0;
+  run.maxCombo = 0;
+  run.counts = { perfect: 0, great: 0, good: 0, miss: 0, wrong: 0, stray: 0, broken: 0 };
+  run.effects = [];
+  run.lastJudge = null;
+  run.finished = false;
+  run.active = true;
+  run.startedAt = performance.now();
+
+  const lead = S.countdown ? 3.0 : 1.2;
+  const A = AC.currentTime;
+  run.t0 = A + lead + 0.12;
+  run.offset = A - run.startedAt / 1000;   // audioTime = perf/1000 + offset
+
+  for (const n of run.notes) {
+    cueSound(run.t0 + n.at, n.dir);
+    holdTone(run.t0 + n.at, n.dur, n.dir);
+  }
+  if (S.countdown) { countBeep(run.t0 - 3, 3); countBeep(run.t0 - 2, 2); countBeep(run.t0 - 1, 1); }
+  // 换弹 + 下个弹匣的预备节拍（和正式拍同一速度）
+  seq.mags.forEach((m, i) => {
+    if (i < seq.mags.length - 1) {
+      blip(run.t0 + m.end, 165, 0.08, 0.16, 0, 'square');
+      const pb = clamp(Number(S.prepBeats) || 3, 0, 4);
+      for (let k = pb; k >= 1; k--) {
+        blip(run.t0 + m.nextStart - k * m.beat, 880, 0.06, 0.16, 0, 'sine');
+      }
+    }
+  });
+
+  armBridge(true);
+  updateBridgeUI();
+  setBadge('准备');
+  $('#btnStart').textContent = '停止 (Esc)';
+  uiDirty = true;
+}
+
+function stopRun() {
+  run.active = false;
+  run.finished = true;
+  killScheduled();
+  armBridge(false);
+  setBadge('待机');
+  $('#btnStart').textContent = '开始 (Space)';
+  uiDirty = true;
+}
+
+/* ---------------- 判定 ---------------- */
+function perfToAudio(tPerf) { return tPerf / 1000 + run.offset; }
+
+function nearestNote(audioT) {
+  let best = null, bestOff = Infinity;
+  for (const n of run.notes) {
+    if (n.resolved) continue;
+    const off = (audioT - (run.t0 + n.at)) * 1000;
+    if (Math.abs(off) < Math.abs(bestOff)) { bestOff = off; best = n; }
+  }
+  return { note: best, off: bestOff };
+}
+
+function gradeFor(absOff, win) {
+  if (absOff <= win.perfect) return 'perfect';
+  if (absOff <= win.great) return 'great';
+  if (absOff <= win.good) return 'good';
+  return null;
+}
+
+function onPress(dir, tPerf) {
+  if (!run.active || run.finished) return;
+  const audioT = perfToAudio(tPerf);
+  if (audioT < run.t0 - 0.12) return;          // 倒计时里乱按不判
+  if (currentPhase(audioT)) return;            // 换弹 / 预备期间按什么都不算
+  const { note, off } = nearestNote(audioT);
+  if (!note) { registerStray(dir, null, audioT); return; }
+
+  const adj = off - (S.calib || 0) - audioLatency() * 1000 - (Number(S.syncMs) || 0);
+  const tightWrong = Math.min(60, run.win.great);                 // 错边只在小窗口内认
+  const earlyWindow = Math.min(run.interval * 1000 * 0.45, run.win.good + 100);
+
+  if (note.dir === dir) {
+    if (Math.abs(adj) <= run.win.good) {
+      const g = gradeFor(Math.abs(adj), run.win) || 'good';
+      note.pressed = true;
+      note.pressAt = audioT;
+      judge(note, g, adj, dir, audioT);
+    } else if (adj < 0 && -adj <= earlyWindow) {
+      // 提前进入：按早了但方向对、还没到窗口 —— 这一拍照样算，最多 GOOD，
+      // 不能因为“没踩进拍子”就把这一拍作废
+      note.pressed = true;
+      note.pressAt = audioT;
+      judge(note, 'good', adj, dir, audioT);
+    } else {
+      registerStray(dir, adj, audioT);
+    }
+  } else if (Math.abs(adj) <= tightWrong) {
+    judge(note, 'wrong', adj, dir, audioT);
+  } else {
+    // 方向不对又离得远：只算空拍，不能把后面那一拍吃掉
+    registerStray(dir, adj, audioT);
+  }
+}
+
+/* 松开 / 换手：判断这一段按住了多久，以及松手离应换手的时刻差多少 */
+function onRelease(dir, tPerf) {
+  if (!run.active || run.finished) return;
+  const audioT = perfToAudio(tPerf);
+  let note = null;
+  for (const n of run.notes) {
+    if (n.pressed && !n.released && n.dir === dir) note = n;   // 取最后一个
+  }
+  if (!note) return;
+  note.released = true;
+  note.releaseAt = audioT;
+
+  const held = audioT - note.pressAt;
+  const cov = held / Math.max(0.001, note.dur);
+  note.coverage = cov;
+  const endT = run.t0 + note.at + note.dur;
+  note.tailOff = (audioT - endT) * 1000;
+  const res = run.results.find(r => r.i === note.i);
+  if (res) res.tailOff = note.tailOff;
+
+  if (cov < 0.55 && note.grade !== 'wrong' && note.grade !== 'miss') {
+    note.broken = true;
+    run.counts.broken++;
+    run.combo = 0;
+    run.effects.push({ kind: 'break', grade: 'broken', side: dir, t: audioT });
+    run.lastJudge = { grade: 'broken', off: note.tailOff, side: dir, t: audioT, text: '断按' };
+    judgeSound('broken', dir);
+    popJudge('broken', null, '断按 · 松开太早');
+    uiDirty = true;
+    return;
+  }
+  if (Math.abs(note.tailOff) > 60 && Math.abs(note.tailOff) < 450) {
+    // 松手明显偏早/偏晚：轻提示，不计入判定
+    const txt = note.tailOff < 0 ? '松手偏早' : '松手偏晚';
+    run.lastJudge = { grade: 'tail', off: note.tailOff, side: dir, t: audioT, text: txt };
+    if (AC) blip(AC.currentTime + 0.001, 500, 0.05, 0.12, dir === 'L' ? -0.3 : 0.3, 'sine');
+    uiDirty = true;
+  }
+}
+
+function judge(note, grade, off, dir, audioT) {
+  note.resolved = true;
+  note.grade = grade;
+  note.offset = off;
+  note.pressDir = dir;
+  audioT = audioT == null ? perfToAudio(nowPerf()) : audioT;
+
+  const c = run.counts[grade] != null ? grade : 'miss';
+  run.counts[c]++;
+  run.results.push({ i: note.i, grade, off, dir, at: note.at, tailOff: null });
+
+  if (grade === 'perfect' || grade === 'great' || grade === 'good') {
+    run.combo++;
+    run.maxCombo = Math.max(run.maxCombo, run.combo);
+  } else {
+    run.combo = 0;
+  }
+
+  run.effects.push({
+    kind: grade === 'wrong' ? 'wrong' : (grade === 'miss' ? 'miss' : 'hit'),
+    grade, side: dir, t: audioT, off
+  });
+  run.lastJudge = { grade, off, side: dir, t: audioT, text: gradeText(grade) };
+  judgeSound(grade, dir);
+  popJudge(grade, off);
+  uiDirty = true;
+}
+
+function registerStray(dir, off, audioT) {
+  run.counts.stray++;
+  run.combo = 0;
+  run.effects.push({ kind: 'stray', grade: 'stray', side: dir, t: audioT, off });
+  run.lastJudge = { grade: 'stray', off, side: dir, t: audioT, text: '空拍' };
+  judgeSound('stray', dir);
+  uiDirty = true;
+}
+
+function gradeText(g) {
+  return g === 'perfect' ? 'PERFECT' : g === 'great' ? 'GREAT' : g === 'good' ? 'GOOD'
+    : g === 'wrong' ? '错边' : g === 'miss' ? 'MISS' : g === 'broken' ? '断按' : '空拍';
+}
+
+function tickMisses(audioNow) {
+  if (!run.active) return;
+  for (const n of run.notes) {
+    if (!n.resolved && audioNow > run.t0 + n.at + run.win.good / 1000) {
+      judge(n, 'miss', null, n.dir, audioNow);
+    }
+    // 按住不放且已经远超这段：补一次隐式松手，避免卡住
+    if (n.pressed && !n.released && audioNow > run.t0 + n.at + n.dur + 0.6) {
+      n.released = true;
+      n.releaseAt = audioNow;
+      n.coverage = (audioNow - n.pressAt) / Math.max(0.001, n.dur);
+      n.tailOff = (audioNow - (run.t0 + n.at + n.dur)) * 1000;
+      uiDirty = true;
+    }
+  }
+  if (audioNow > run.t0 + run.total + 0.55) finishRun();
+}
+
+/* ---------------- 结算 ---------------- */
+function accuracy() {
+  const c = run.counts;
+  const hits = c.perfect + c.great + c.good;
+  if (!hits) return 0;
+  return (c.perfect * 1 + c.great * 0.8 + c.good * 0.55) /
+    Math.max(1, hits + c.miss + c.wrong + c.broken) * 100;
+}
+function meanOffset() {
+  const arr = run.results
+    .filter(r => r.grade === 'perfect' || r.grade === 'great' || r.grade === 'good')
+    .map(r => r.off);
+  if (!arr.length) return null;
+  return arr.reduce((a, b) => a + b, 0) / arr.length;
+}
+function meanTailOffset() {
+  const arr = run.results
+    .filter(r => r.tailOff != null && Math.abs(r.tailOff) <= 600)
+    .map(r => r.tailOff);
+  if (!arr.length) return null;
+  return arr.reduce((a, b) => a + b, 0) / arr.length;
+}
+function stdOffset() {
+  const arr = run.results.filter(r => r.off != null).map(r => r.off);
+  if (arr.length < 2) return null;
+  const m = arr.reduce((a, b) => a + b, 0) / arr.length;
+  return Math.sqrt(arr.reduce((a, b) => a + (b - m) * (b - m), 0) / arr.length);
+}
+
+function finishRun() {
+  if (!run.active) return;
+  run.active = false;
+  run.finished = true;
+  armBridge(false);
+  $('#btnStart').textContent = '开始 (Space)';
+  setBadge('完成');
+
+  const acc = accuracy();
+  const off = meanOffset();
+  const std = stdOffset();
+  const rec = {
+    ts: Date.now(),
+    w: currentWeapon().name,
+    acc: Math.round(acc * 10) / 10,
+    off: off == null ? null : Math.round(off),
+    std: std == null ? null : Math.round(std),
+    combo: run.maxCombo,
+    notes: run.notes.length,
+  };
+  saveRecord(rec);
+  showResult(rec);
+  uiDirty = true;
+}
+
+function saveRecord(rec) {
+  let arr = [];
+  try { arr = JSON.parse(localStorage.getItem('rst.runs') || '[]'); } catch (e) { arr = []; }
+  arr.unshift(rec);
+  arr = arr.slice(0, 20);
+  try { localStorage.setItem('rst.runs', JSON.stringify(arr)); } catch (e) {}
+  renderRuns(arr);
+}
+
+function showResult(rec) {
+  const c = run.counts;
+  const total = run.notes.length;
+  const acc = accuracy();
+  const off = meanOffset();
+  const tail = meanTailOffset();
+  const std = stdOffset();
+
+  $('#resSub').textContent = `${rec.w} · ${total} 拍 · ${S.difficulty === 'strict' ? '严格' : S.difficulty === 'loose' ? '宽松' : '标准'}判定`;
+  $('#resAcc').innerHTML = acc.toFixed(1) + '<small>%</small>';
+  const hits = c.perfect + c.great + c.good;
+  const tag = acc >= 95 ? '神仙节奏' : acc >= 90 ? '稳' : acc >= 80 ? '不错，还差一点' : acc >= 60 ? '节奏有点散' : '先慢下来练';
+  $('#resTag').innerHTML = `<b>${tag}</b><br>命中 ${hits}/${total} · 最大连击 ${run.maxCombo}`;
+  $('#resPerfect').textContent = c.perfect;
+  $('#resGreat').textContent = c.great;
+  $('#resGood').textContent = c.good;
+  $('#resMiss').textContent = c.miss + c.wrong;
+  $('#resBroken').textContent = c.broken;
+  $('#resStray').textContent = c.stray;
+  $('#resCombo').textContent = run.maxCombo;
+  $('#resOff').textContent = off == null ? '—' : fmtOff(off);
+  $('#resTail').textContent = tail == null ? '—' : fmtOff(tail);
+  $('#resStd').textContent = std == null ? '—' : Math.round(std) + 'ms';
+  const l = run.results.filter(r => r.dir === 'L' && r.off != null);
+  const r = run.results.filter(r => r.dir === 'R' && r.off != null);
+  const lHit = l.filter(x => x.grade !== 'miss' && x.grade !== 'wrong').length;
+  const rHit = r.filter(x => x.grade !== 'miss' && x.grade !== 'wrong').length;
+  $('#resLR').textContent = `${lHit}/${l.length} · ${rHit}/${r.length}`;
+  $('#resWin').textContent = `±${Math.round(run.win.perfect)}/±${Math.round(run.win.great)}/±${Math.round(run.win.good)}ms`;
+  drawTrend();
+  $('#resultModal').classList.add('show');
+}
+
+function drawTrend() {
+  const cv = $('#resTrend');
+  const g = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H);
+  let arr = [];
+  try { arr = JSON.parse(localStorage.getItem('rst.runs') || '[]'); } catch (e) {}
+  arr = arr.slice(0, 10).reverse();
+  if (arr.length < 2) {
+    g.fillStyle = '#5f6c7e';
+    g.font = '11px sans-serif';
+    g.fillText('再打一局就能看到趋势', 8, 30);
+    return;
+  }
+  g.strokeStyle = 'rgba(255,255,255,.08)';
+  g.beginPath(); g.moveTo(0, H - 8); g.lineTo(W, H - 8); g.stroke();
+  const pts = arr.map((r, i) => ({
+    x: 10 + i * (W - 20) / (arr.length - 1),
+    y: H - 8 - clamp((r.acc - 50) / 50, 0, 1) * (H - 16)
+  }));
+  g.strokeStyle = '#ff8a3d'; g.lineWidth = 2; g.lineJoin = 'round';
+  g.beginPath();
+  pts.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y));
+  g.stroke();
+  pts.forEach(p => { g.beginPath(); g.arc(p.x, p.y, 2.6, 0, TAU); g.fillStyle = '#ffd166'; g.fill(); });
+}
+
+function renderRuns(arr) {
+  const box = $('#runs');
+  if (!arr || !arr.length) {
+    box.innerHTML = '<div class="hint">还没有记录，打完一局会出现在这里。</div>';
+    return;
+  }
+  box.innerHTML = arr.slice(0, 6).map(r =>
+    `<div class="run"><span>${new Date(r.ts).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}</span>` +
+    `<span class="bar"><i style="width:${clamp(r.acc, 0, 100)}%"></i></span><b>${r.acc.toFixed(0)}%</b></div>`
+  ).join('');
+}
+
+/* ---------------- 渲染 ---------------- */
+const sceneCanvas = $('#scene');
+
+function prepCanvas(cv) {
+  const r = cv.getBoundingClientRect();
+  const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+  const d = window.devicePixelRatio || 1;
+  if (cv.width !== w * d || cv.height !== h * d) { cv.width = w * d; cv.height = h * d; }
+  const g = cv.getContext('2d');
+  g.setTransform(d, 0, 0, d, 0, 0);
+  return { g, W: r.width, H: r.height };
+}
+
+function audioNow() { return AC ? AC.currentTime : 0; }
+
+/* 换弹 / 预备阶段（都没有判定） */
+function currentPhase(t) {
+  if (!run.active || !run.mags || !run.mags.length) return null;
+  for (let i = 0; i < run.mags.length - 1; i++) {
+    const m = run.mags[i];
+    const end = run.t0 + m.end;
+    const prep = run.t0 + m.prepStart;
+    const next = run.t0 + m.nextStart;
+    if (t >= end && t < prep) return { kind: 'reload', remain: prep - t, beat: m.beat };
+    if (t >= prep && t < next) return { kind: 'prep', remain: next - t, beat: m.beat, next };
+  }
+  return null;
+}
+
+function drawScene(cv, compact) {
+  const { g, W, H } = prepCanvas(cv);
+  const t = visualClock();     // 与“听到的声音”对齐
+  const tAudio = audioNow();   // 按键特效要即时，用音频时钟
+  if (run.active) tickMisses(tAudio);   // 页面被遮挡时主循环会被节流，这里也推进判定
+  g.clearRect(0, 0, W, H);
+
+  const R = compact ? Math.min(W * 0.11, H * 0.17) : Math.min(W * 0.15, H * 0.27);
+  const cy = compact ? H * 0.34 : H * 0.4;
+  const cxL = compact ? W * 0.28 : W * 0.3;
+  const cxR = compact ? W * 0.72 : W * 0.7;
+
+  const bg = g.createRadialGradient(W / 2, cy, 10, W / 2, cy, Math.max(W, H) * 0.62);
+  bg.addColorStop(0, 'rgba(255,138,61,.05)');
+  bg.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = bg;
+  g.fillRect(0, 0, W, H);
+
+  drawSide(g, cxL, cy, R, 'L', t, compact);
+  drawSide(g, cxR, cy, R, 'R', t, compact);
+
+  const cr = compact ? 5 : 7;
+  g.save();
+  g.translate(W / 2, cy);
+  g.globalAlpha = 0.55 + Math.min(run.combo, 30) * 0.012;
+  g.strokeStyle = '#dfe8f5'; g.lineWidth = 1.4;
+  g.beginPath(); g.arc(0, 0, cr, 0, TAU); g.stroke();
+  g.beginPath();
+  g.moveTo(-cr - 6, 0); g.lineTo(-cr - 2, 0);
+  g.moveTo(cr + 2, 0); g.lineTo(cr + 6, 0);
+  g.moveTo(0, -cr - 6); g.lineTo(0, -cr - 2);
+  g.moveTo(0, cr + 2); g.lineTo(0, cr + 6);
+  g.stroke();
+  g.restore();
+
+  for (const fx of run.effects) {
+    const age = tAudio - fx.t;
+    if (age < 0 || age > 0.6) continue;
+    drawEffect(g, fx.side === 'L' ? cxL : cxR, cy, R, fx, age);
+  }
+  if (run.effects.length > 60) run.effects = run.effects.filter(f => tAudio - f.t < 0.7);
+
+  drawBars(g, W, H, t - run.t0, tAudio, compact);
+  if (compact) drawMiniReadout(g, W, H, tAudio);
+
+  const gap = run.active && !run.finished ? currentPhase(t) : null;
+  if (gap) {
+    g.save();
+    if (gap.kind === 'reload') {
+      g.fillStyle = 'rgba(5,7,10,.62)';
+      g.fillRect(0, 0, W, H);
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = 'rgba(200,214,232,.85)';
+      g.font = `700 ${compact ? 12 : 16}px "Microsoft YaHei",sans-serif`;
+      g.fillText('换弹', W / 2, cy - (compact ? 14 : 20));
+      g.fillStyle = '#ffd166';
+      g.font = `800 ${compact ? 20 : 34}px ui-monospace,Consolas,monospace`;
+      g.fillText(gap.remain.toFixed(1) + 's', W / 2, cy + (compact ? 10 : 16));
+    } else {
+      const n = Math.max(1, Math.ceil(gap.remain / Math.max(0.12, gap.beat)));
+      const pulse = 0.5 + 0.5 * Math.abs(Math.sin(Math.PI * (gap.remain / Math.max(0.12, gap.beat))));
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = hexA('#5fe3a1', 0.55 + pulse * 0.4);
+      g.font = `700 ${compact ? 12 : 16}px "Microsoft YaHei",sans-serif`;
+      g.fillText('准备', W / 2, cy + R + (compact ? 18 : 40));
+      g.fillStyle = '#ffffff';
+      g.font = `800 ${compact ? 26 : 44}px ui-monospace,Consolas,monospace`;
+      g.fillText(String(n), W / 2, cy + R + (compact ? 42 : 84));
+    }
+    g.restore();
+  }
+
+  if (run.active && t < run.t0 && S.countdown) {
+    const left = run.t0 - t;
+    const n = Math.ceil(left);
+    g.save();
+    g.globalAlpha = clamp(1 - (left % 1), 0.25, 1);
+    g.fillStyle = '#ffd166';
+    g.font = `800 ${compact ? 40 : 72}px ui-monospace,Consolas,monospace`;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.shadowColor = '#ff8a3d'; g.shadowBlur = 30;
+    g.fillText(n > 0 ? String(n) : 'GO', W / 2, cy);
+    g.restore();
+  }
+  if (!run.active && !run.finished) {
+    g.save();
+    g.textAlign = 'center';
+    g.fillStyle = 'rgba(200,214,232,.5)';
+    g.font = `${compact ? 11 : 13}px "Microsoft YaHei",sans-serif`;
+    g.fillText(compact ? '按 Space 开始' : '按住 A / D 到下一拍再松开换手', W / 2, cy + R + (compact ? 26 : 52));
+    g.restore();
+  }
+
+  if (compact) drawLastJudge(g, W, cy, tAudio);
+}
+
+function drawSide(g, cx, cy, R, side, t, compact) {
+  const col = SIDE_COLOR[side];
+  g.save();
+
+  g.beginPath(); g.arc(cx, cy, R, 0, TAU);
+  g.strokeStyle = 'rgba(255,255,255,.09)'; g.lineWidth = 2; g.stroke();
+
+  // 正在按住的这一段
+  let held = null;
+  if (run.active) {
+    for (const n of run.notes) {
+      if (n.pressed && !n.released && n.dir === side) { held = n; break; }
+    }
+  }
+  if (held) {
+    const start = run.t0 + held.at;
+    const end = start + held.dur;
+    const prog = clamp((t - start) / Math.max(0.001, held.dur), 0, 1.2);
+    // 保持进度环（外圈，顺时针填满）
+    g.beginPath();
+    g.arc(cx, cy, R * 1.02, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(prog, 1));
+    g.strokeStyle = hexA(col, 0.85); g.lineWidth = 5; g.lineCap = 'round'; g.stroke();
+    g.lineCap = 'butt';
+    // 临近换手：一圈白闪
+    const remain = end - t;
+    if (remain > 0 && remain < 0.28) {
+      const k = 1 - remain / 0.28;
+      g.beginPath(); g.arc(cx, cy, R * (1.06 + 0.08 * k), 0, TAU);
+      g.strokeStyle = hexA('#ffffff', 0.55 * k); g.lineWidth = 2.5; g.stroke();
+    }
+  }
+
+  // 下一拍：收缩环
+  let next = null;
+  if (run.active) {
+    for (const n of run.notes) { if (!n.resolved && n.dir === side) { next = n; break; } }
+  }
+  if (next) {
+    const dt = (run.t0 + next.at) - t;
+    const lead = 0.9;
+    if (dt < lead + 0.05 && dt >= -0.02) {
+      const k = clamp(dt / lead, 0, 1.2);
+      const scale = 1 + 0.62 * k;
+      const alpha = dt >= 0 ? clamp(1 - dt / lead, 0, 1) * 0.95 : 0;
+      g.beginPath(); g.arc(cx, cy, R * scale, 0, TAU);
+      g.strokeStyle = hexA(col, 0.15 + alpha * 0.85); g.lineWidth = 3; g.stroke();
+      g.beginPath(); g.arc(cx, cy, R * scale, 0, TAU);
+      g.strokeStyle = hexA(col, alpha * 0.25); g.lineWidth = 9; g.stroke();
+      g.beginPath(); g.arc(cx, cy - R * scale, 2.6, 0, TAU);
+      g.fillStyle = hexA('#ffffff', alpha * 0.9); g.fill();
+    }
+  }
+
+  g.fillStyle = hexA(col, 0.9);
+  g.font = `700 ${compact ? 15 : 26}px "Microsoft YaHei",sans-serif`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(side === 'L' ? 'A' : 'D', cx, cy);
+  g.font = `${compact ? 9 : 11}px ui-monospace,monospace`;
+  g.fillStyle = 'rgba(255,255,255,.35)';
+  g.fillText(side === 'L' ? '◄ 左' : '右 ►', cx, cy + (compact ? 16 : 26));
+  g.restore();
+}
+
+function drawEffect(g, cx, cy, R, fx, age) {
+  const p = clamp(age / 0.45, 0, 1);
+  const col = GRADE_COLOR[fx.grade] || '#fff';
+  g.save();
+  if (fx.kind === 'hit') {
+    g.beginPath(); g.arc(cx, cy, R * (1 + p * 0.55), 0, TAU);
+    g.strokeStyle = hexA(col, (1 - p) * 0.8); g.lineWidth = 4; g.stroke();
+    const n = 7;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU + (fx.t % 1) * TAU;
+      const d = R * (0.7 + p * 0.9);
+      g.beginPath();
+      g.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 2.4 * (1 - p), 0, TAU);
+      g.fillStyle = hexA(col, (1 - p) * 0.9); g.fill();
+    }
+  } else if (fx.kind === 'break') {
+    g.beginPath(); g.arc(cx, cy, R * (1 - p * 0.5), 0, TAU);
+    g.strokeStyle = hexA(col, 1 - p); g.lineWidth = 3; g.setLineDash([6, 6]); g.stroke();
+    g.setLineDash([]);
+  } else if (fx.kind === 'miss' || fx.kind === 'wrong') {
+    const shake = fx.kind === 'wrong' ? Math.sin(age * 90) * 3 : 0;
+    g.beginPath(); g.arc(cx + shake, cy, R * (1 - p * 0.25), 0, TAU);
+    g.strokeStyle = hexA(col, (1 - p) * 0.9); g.lineWidth = 3; g.stroke();
+  } else {
+    g.beginPath(); g.arc(cx, cy, R * (1 + p * 0.3), 0, TAU);
+    g.strokeStyle = hexA('#7c8899', (1 - p) * 0.6); g.lineWidth = 2; g.stroke();
+  }
+  g.restore();
+}
+
+function roundRect(g, x, y, w, h, r) {
+  const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+  g.beginPath();
+  g.moveTo(x + rr, y);
+  g.arcTo(x + w, y, x + w, y + h, rr);
+  g.arcTo(x + w, y + h, x, y + h, rr);
+  g.arcTo(x, y + h, x, y, rr);
+  g.arcTo(x, y, x + w, y, rr);
+  g.closePath();
+}
+
+/* 上下两条彩色长条：上=你实际按的，下=应该按的；金色竖线是“现在” */
+function drawBars(g, W, H, tRel, tAudio, compact) {
+  const x0 = compact ? 8 : 66;
+  const x1 = W - (compact ? 8 : 16);
+  const barH = compact ? 15 : 26;
+  const gap = compact ? 4 : 10;
+  const shouldY = H - (compact ? 8 : 16) - barH;
+  const actualY = shouldY - barH - gap;
+  const ph = x0 + (x1 - x0) * 0.24;
+  const span = 2.6;
+
+  g.save();
+
+  for (const y of [actualY, shouldY]) {
+    roundRect(g, x0, y, x1 - x0, barH, compact ? 4 : 7);
+    g.fillStyle = 'rgba(255,255,255,.028)';
+    g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.06)';
+    g.lineWidth = 1;
+    g.stroke();
+  }
+
+  g.strokeStyle = 'rgba(255,209,102,.75)';
+  g.lineWidth = compact ? 1.5 : 2;
+  g.beginPath(); g.moveTo(ph, actualY - 4); g.lineTo(ph, shouldY + barH + 4); g.stroke();
+
+  if (!compact) {
+    g.fillStyle = 'rgba(255,209,102,.6)';
+    g.font = '10px ui-monospace,monospace';
+    g.textAlign = 'center'; g.textBaseline = 'bottom';
+    g.fillText('现在', ph, actualY - 8);
+    g.fillStyle = 'rgba(200,214,232,.55)';
+    g.font = '11px "Microsoft YaHei",sans-serif';
+    g.textAlign = 'right'; g.textBaseline = 'middle';
+    g.fillText('实际', x0 - 10, actualY + barH / 2);
+    g.fillText('应该', x0 - 10, shouldY + barH / 2);
+  }
+
+  if (!run.active) {
+    if (!compact) {
+      g.fillStyle = 'rgba(200,214,232,.35)';
+      g.font = '12px "Microsoft YaHei",sans-serif';
+      g.textAlign = 'center';
+      g.fillText('按 Space 开始 · 蓝 = 左 A · 红 = 右 D', (x0 + x1) / 2, (actualY + shouldY + barH) / 2);
+    }
+    g.restore();
+    return;
+  }
+
+  const X = rel => ph + (rel - tRel) / span * (x1 - ph);
+  const clip = (a, b) => [Math.max(a, x0), Math.min(b, x1)];
+
+  // 下面：应该按的
+  for (const n of run.notes) {
+    const [ca, cb] = clip(X(n.at), X(n.at + n.dur));
+    if (cb - ca < 1.5) continue;
+    roundRect(g, ca + 1, shouldY + (compact ? 2 : 3), Math.max(1, cb - ca - 2), barH - (compact ? 4 : 6), compact ? 3 : 4);
+    g.fillStyle = hexA(SIDE_COLOR[n.dir], 0.9);
+    g.fill();
+    if (cb - ca > (compact ? 12 : 22)) {
+      g.fillStyle = 'rgba(8,10,14,.5)';
+      g.font = `700 ${compact ? 9 : 12}px "Microsoft YaHei UI",sans-serif`;
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(n.dir === 'L' ? '◀' : '▶', (ca + cb) / 2, shouldY + barH / 2 + 1);
+    }
+  }
+
+  // 上面：实际按的
+  for (const n of run.notes) {
+    const past = tRel > n.at + n.dur;
+    if (!n.pressed) {
+      if (!past) continue;
+      const [ca, cb] = clip(X(n.at), X(n.at + n.dur));
+      if (cb - ca < 1.5) continue;
+      roundRect(g, ca + 1, actualY + (compact ? 2 : 3), Math.max(1, cb - ca - 2), barH - (compact ? 4 : 6), compact ? 3 : 4);
+      g.fillStyle = 'rgba(255,93,108,.13)';
+      g.fill();
+      g.strokeStyle = 'rgba(255,93,108,.35)';
+      g.lineWidth = 1; g.stroke();
+      continue;
+    }
+    const startRel = n.pressAt - run.t0;
+    let s = startRel, e;
+    if (n.released) {
+      e = n.releaseAt - run.t0;
+    } else {
+      // 按住中：始终盖住“现在”这条线
+      s = Math.min(startRel, tRel - 0.005);
+      e = Math.max(tRel, s + 0.02);
+    }
+    const [ca, cb] = clip(X(s), X(e));
+    if (cb - ca < 1.5) continue;
+    const col = SIDE_COLOR[n.pressDir || n.dir];
+    const good = n.grade === 'perfect' || n.grade === 'great' || n.grade === 'good';
+    if (!n.released) { g.shadowColor = col; g.shadowBlur = 10; }
+    roundRect(g, ca + 1, actualY + (compact ? 2 : 3), Math.max(1, cb - ca - 2), barH - (compact ? 4 : 6), compact ? 3 : 4);
+    g.fillStyle = hexA(col, good ? 0.95 : 0.6);
+    g.fill();
+    g.shadowBlur = 0;
+    if (!good) {
+      g.strokeStyle = 'rgba(255,93,108,.9)';
+      g.lineWidth = 1.5; g.stroke();
+    }
+  }
+
+  // 命中瞬间，判定线闪一下判定色
+  for (const fx of run.effects) {
+    const age = tAudio - fx.t;
+    if (age < 0 || age > 0.4) continue;
+    if (fx.kind !== 'hit') continue;
+    g.fillStyle = hexA(GRADE_COLOR[fx.grade] || '#fff', 1 - age / 0.4);
+    g.fillRect(ph - 2, actualY + 2, 4, barH * 2 + gap - 4);
+  }
+  g.restore();
+}
+
+function currentMagNo() {
+  if (!run.active || !run.notes.length) return 1;
+  const tRel = audioNow() - run.t0;
+  let idx = 1;
+  for (const n of run.notes) if (n.at <= tRel) idx = n.mag + 1;
+  return Math.min(idx, clamp(Number(S.mags) || 1, 1, 6));
+}
+
+function drawMiniReadout(g, W, H, t) {
+  const acc = (run.active || run.finished) ? accuracy() : 0;
+  const w = currentWeapon();
+  g.save();
+  g.font = '700 11px ui-monospace,Consolas,monospace';
+  g.fillStyle = 'rgba(255,255,255,.85)';
+  g.textAlign = 'left'; g.textBaseline = 'top';
+  g.fillText('COMBO ' + run.combo, 10, 8);
+  g.textAlign = 'right';
+  g.fillStyle = acc > 90 ? '#5fe3a1' : acc > 75 ? '#ffd166' : '#ff8a3d';
+  g.fillText((run.active || run.finished ? acc.toFixed(0) : '—') + '%', W - 10, 8);
+
+  // 正在练的枪 + 弹匣进度
+  g.textAlign = 'center';
+  g.fillStyle = 'rgba(212,226,242,.8)';
+  g.font = '600 10px "Microsoft YaHei",sans-serif';
+  const label = w.id === 'custom' ? '自定义 BPM' : `${w.name} · ${currentMagNo()}/${Number(S.mags) || 1}`;
+  g.fillText(label, W / 2, 8);
+
+  // 心跳点：证明悬浮窗还在刷新；绿色=桥接在线，灰色=未连接
+  g.globalAlpha = 0.25 + 0.35 * (Math.floor(t * 2) % 2);
+  g.fillStyle = BR.connected ? '#5fe3a1' : '#8b98ab';
+  g.beginPath(); g.arc(W - 12, 26, 2.5, 0, TAU); g.fill();
+  g.globalAlpha = 1;
+
+  // 游戏内为什么没有判定？直接写在窗口上
+  if (run.active) {
+    let warn = '';
+    if (!BR.connected) warn = '桥接未连接';
+    else if (!S.inGame) warn = '未启用桥接判定';
+    if (warn) {
+      g.fillStyle = '#ffb070';
+      g.font = '600 9px "Microsoft YaHei",sans-serif';
+      g.textAlign = 'center';
+      g.fillText(warn, W / 2, 24);
+    }
+  }
+  g.restore();
+}
+
+function drawLastJudge(g, W, cy, t) {
+  const lj = run.lastJudge;
+  if (!lj) return;
+  const age = t - lj.t;
+  if (age < 0 || age > 0.75) return;
+  const a = 1 - age / 0.75;
+  const col = GRADE_COLOR[lj.grade] || '#fff';
+  g.save();
+  g.globalAlpha = a;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '800 17px ui-monospace,Consolas,monospace';
+  g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 14;
+  g.fillText(lj.text, W / 2, cy - 34 - age * 18);
+  g.restore();
+}
+
+function hexA(hex, a) {
+  const h = hex.replace('#', '');
+  const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${clamp(a, 0, 1)})`;
+}
+
+/* ---------------- HUD ---------------- */
+const hudCache = {};
+function setText(id, v) {
+  if (hudCache[id] !== v) {
+    hudCache[id] = v;
+    const el = document.getElementById(id);
+    if (el) el.textContent = v;
+  }
+}
+
+function updateHud() {
+  if (!uiDirty && !run.active) return;
+  const acc = (run.active || run.finished) ? accuracy() : 0;
+  const off = meanOffset();
+  const total = run.notes.length || (Number(S.magNotes) * Number(S.mags) || 18);
+  const done = run.results.length;
+  setText('hudCombo', String(run.combo));
+  setText('statCombo', String(run.combo));
+  setText('hudAcc', (run.active || run.finished) ? acc.toFixed(1) + '%' : '—');
+  setText('hudOff', off == null ? '—' : fmtOff(off));
+  setText('hudNotes', `${done}/${total}`);
+  setText('hudStray', String(run.counts.stray));
+  setText('statOff', off == null ? '—' : fmtOff(off));
+  setText('gPerfect', String(run.counts.perfect));
+  setText('gGreat', String(run.counts.great));
+  setText('gGood', String(run.counts.good));
+  setText('gMiss', String(run.counts.miss));
+  setText('gWrong', String(run.counts.wrong));
+  setText('gBroken', String(run.counts.broken));
+  setText('gStray', String(run.counts.stray));
+
+  const accEl = document.getElementById('statAcc');
+  if (accEl && (run.active || run.finished)) accEl.innerHTML = acc.toFixed(1) + '<small>%</small>';
+
+  const needle = document.getElementById('biasNeedle');
+  const biasVal = document.getElementById('biasVal');
+  if (needle && off != null) {
+    const p = clamp(off / 120, -1, 1);
+    needle.style.left = (50 + p * 44) + '%';
+    if (biasVal) biasVal.textContent = fmtOff(off);
+  }
+
+  const la = run.results.filter(r => r.dir === 'L');
+  const ra = run.results.filter(r => r.dir === 'R');
+  const lh = la.filter(r => r.off != null && r.grade !== 'miss' && r.grade !== 'wrong').length;
+  const rh = ra.filter(r => r.off != null && r.grade !== 'miss' && r.grade !== 'wrong').length;
+  setText('lrA', la.length ? `${lh}/${la.length}` : '—');
+  setText('lrD', ra.length ? `${rh}/${ra.length}` : '—');
+  const sd = stdOffset();
+  setText('statStd', sd == null ? '—' : Math.round(sd) + 'ms');
+  uiDirty = false;
+}
+
+function setBadge(txt) { const el = $('#badgeState'); if (el) el.textContent = txt; }
+
+function popJudge(grade, off, customText) {
+  const el = $('#judgePop');
+  if (!el) return;
+  el.className = 'judge-pop';
+  el.style.color = GRADE_COLOR[grade] || '#fff';
+  const t = customText || (gradeText(grade) + (off == null ? '' : '  ' + Math.round(off) + 'ms'));
+  el.textContent = t;
+  void el.offsetWidth;
+  el.className = 'judge-pop show';
+}
+
+/* ---------------- 悬浮窗 ---------------- */
+let ovWin = null;
+let ovKind = null;
+
+function ovStatus(txt) {
+  const el = document.getElementById('ovStatus');
+  if (el) el.textContent = txt;
+}
+
+async function toggleOverlay() {
+  if (ovWin && !ovWin.closed) { try { ovWin.close(); } catch (e) {} ovWin = null; ovKind = null; ovStatus('悬浮窗：未打开'); $('#btnOverlay').textContent = '打开悬浮窗'; return; }
+
+  const pipSupported = ('documentPictureInPicture' in window);
+  let errMsg = '';
+  if (pipSupported) {
+    try {
+      ovWin = await documentPictureInPicture.requestWindow({ width: 400, height: 250 });
+      ovKind = 'pip';
+      buildOverlayDoc(ovWin.document, ovWin);
+      ovStatus('悬浮窗：画中画（置顶）');
+    } catch (e) {
+      errMsg = e && e.message ? e.message : String(e);
+      ovWin = null;
+    }
+  }
+  if (!ovWin) {
+    ovWin = window.open('', 'rst-overlay', 'width=400,height=250,menubar=no,toolbar=no,location=no,status=no');
+    if (!ovWin) {
+      alert('悬浮窗打开失败：' + (pipSupported ? '画中画被拒绝（' + errMsg + '）' : '浏览器不支持文档画中画') + '\n普通弹窗也被拦截了。');
+      return;
+    }
+    ovKind = 'popup';
+    buildOverlayDoc(ovWin.document, ovWin);
+    ovStatus('悬浮窗：普通弹窗' + (pipSupported ? '（画中画失败：' + errMsg + '）' : '（浏览器不支持画中画）'));
+    if (BR.connected) pinOverlayTopmost();
+    else ovStatus('悬浮窗：普通弹窗 · 未置顶（启动「启动游戏内判定.bat」后会自动置顶）');
+  }
+  $('#btnOverlay').textContent = '关闭悬浮窗';
+  try {
+    ovWin.addEventListener('pagehide', () => {
+      ovWin = null; ovKind = null;
+      $('#btnOverlay').textContent = '打开悬浮窗';
+      ovStatus('悬浮窗：未打开');
+    });
+  } catch (e) {}
+}
+
+/* 桥接在线时，把普通弹窗钉成置顶窗口（画中画本身置顶，不用钉） */
+function pinOverlayTopmost() {
+  if (!BR.connected || ovKind !== 'popup') return;
+  fetch(`http://127.0.0.1:${BR.port}/topmost?match=${encodeURIComponent('横移压枪')}`, { cache: 'no-store' })
+    .then(r => r.json())
+    .then(j => { if (j && j.ok) ovStatus('悬浮窗：普通弹窗（已置顶）'); })
+    .catch(() => {});
+}
+
+function buildOverlayDoc(doc, win) {
+  try { doc.title = '横移压枪 悬浮窗'; } catch (e) {}
+  const head = doc.head || doc.documentElement;
+  const st = doc.createElement('style');
+  st.textContent = 'html,body{margin:0;padding:0;background:#05070a;overflow:hidden}' +
+    '#ovc{display:block;width:100vw;height:100vh}';
+  head.appendChild(st);
+
+  let cv = doc.getElementById('ovc');
+  if (!cv) {
+    cv = doc.createElement('canvas');
+    cv.id = 'ovc';
+    doc.body.appendChild(cv);
+  }
+  // 悬浮窗获得焦点时，按键转发回主窗口
+  const fwd = (ev, fn) => {
+    try {
+      fn({ code: ev.code, key: ev.key, repeat: ev.repeat, timeStamp: ev.timeStamp, target: ev.target, preventDefault() { ev.preventDefault(); } });
+    } catch (e) { console.error(e); }
+  };
+  try {
+    win.addEventListener('keydown', ev => fwd(ev, handleKeyDown));
+    win.addEventListener('keyup', ev => fwd(ev, handleKeyUp));
+  } catch (e) {}
+  const frame = () => {
+    if (!win || win.closed) return;
+    try { drawScene(cv, true); } catch (e) { console.error(e); }
+    win.requestAnimationFrame(frame);
+  };
+  frame();
+}
+
+/* ---------------- 桥接 ---------------- */
+const BR = { port: 8765, connected: false, offset: 0, es: null, armed: false, last: null };
+
+async function probeBridge() {
+  try {
+    const t0 = nowPerf();
+    const r = await fetch(`http://127.0.0.1:${BR.port}/clock?t=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error('http ' + r.status);
+    const j = await r.json();
+    const t1 = nowPerf();
+    const est = (t0 + t1) / 2 - j.qpc;
+    BR.offset = BR.connected ? BR.offset * 0.8 + est * 0.2 : est;
+    if (!BR.es || BR.es.readyState === 2) connectSSE();
+    BR.connected = true;
+    if (run.active && S.inGame) armBridge(true);
+    updateBridgeUI();
+    pinOverlayTopmost();
+  } catch (e) {
+    if (BR.connected) { BR.connected = false; updateBridgeUI(); }
+  }
+}
+
+function connectSSE() {
+  if (BR.es) { try { BR.es.close(); } catch (e) {} }
+  const es = new EventSource(`http://127.0.0.1:${BR.port}/sse`);
+  es.onmessage = ev => {
+    let d;
+    try { d = JSON.parse(ev.data); } catch (e) { return; }
+    if (d.type === 'hotkey') {
+      if (d.key === 'F8' && d.down) {
+        if (run.active) stopRun();
+        else { ensureAudio(); startRun(); }
+      }
+      return;
+    }
+    if (d.type !== 'key' || (d.dir !== 'L' && d.dir !== 'R')) return;
+    if (d.down) BR.last = { dir: d.dir, at: nowPerf() };
+    if (!run.active || !S.inGame) return;
+    const pagePerf = d.t + BR.offset;
+    if (d.down) onPress(d.dir, pagePerf);
+    else onRelease(d.dir, pagePerf);
+  };
+  es.onerror = () => {
+    if (es.readyState === 2) { BR.connected = false; updateBridgeUI(); }
+  };
+  BR.es = es;
+}
+
+function armBridge(on) {
+  BR.armed = on;
+  if (!BR.connected) return;
+  fetch(`http://127.0.0.1:${BR.port}/arm?on=${on ? 1 : 0}`, { cache: 'no-store' }).catch(() => {});
+}
+
+function updateBridgeUI() {
+  const el = document.getElementById('bridgeText');
+  if (el) el.textContent = BR.connected ? '游戏内按键桥接：已连接' : '游戏内按键桥接：未连接';
+  [document.getElementById('bridgeDot'), document.getElementById('bridgeDot2')].forEach(d => {
+    if (d) d.className = 'dot ' + (BR.connected ? 'on' : '');
+  });
+  const st = document.getElementById('bridgeState');
+  if (st) st.textContent = BR.connected ? '桥接在线' : '未检测到';
+  const tag = document.getElementById('bridgeTag');
+  if (tag) tag.textContent = BR.connected ? '127.0.0.1:' + BR.port : '—';
+  const chk = document.getElementById('chkInGame');
+  if (chk) chk.disabled = !BR.connected;
+}
+
+/* ---------------- 键盘 ---------------- */
+function isTyping(e) {
+  const t = e.target;
+  return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+}
+
+function keyDir(e) {
+  const code = e.code || '';
+  if (code === 'KeyA') return 'L';
+  if (code === 'KeyD') return 'R';
+  const k = (e.key || '').toLowerCase();
+  if (k === 'a') return 'L';
+  if (k === 'd') return 'R';
+  return null;
+}
+
+function handleKeyDown(e) {
+  if (isTyping(e)) return;
+  if (e.repeat) return;
+  const dir = keyDir(e);
+  if (dir) {
+    e.preventDefault();
+    if (!(S.inGame && BR.connected)) onPress(dir, e.timeStamp || nowPerf());
+    return;
+  }
+  if (e.code === 'Space') { e.preventDefault(); startRun(); }
+  else if (e.code === 'Escape') { e.preventDefault(); if (run.active) stopRun(); $('#resultModal').classList.remove('show'); }
+  else if (e.code === 'KeyR') { e.preventDefault(); if (run.active) stopRun(); startRun(); }
+}
+
+function handleKeyUp(e) {
+  if (isTyping(e)) return;
+  const dir = keyDir(e);
+  if (!dir) return;
+  e.preventDefault();
+  if (!(S.inGame && BR.connected)) onRelease(dir, e.timeStamp || nowPerf());
+}
+
+/* ---------------- 校准 ---------------- */
+let calib = null;
+
+function startCalib() {
+  ensureAudio();
+  const bpm = 100, n = 16, gap = 60 / bpm;
+  const t0 = AC.currentTime + 2.4;
+  for (let i = 0; i < n; i++) cueSound(t0 + i * gap, i % 2 ? 'R' : 'L');
+  calib = { t0, n, gap, offs: [], byBeat: {}, measured: null, active: true };
+  $('#calibVal').textContent = '…';
+  $('#calibTip').textContent = '听节拍，跟着敲 A / D（共 16 拍）';
+  $('#calibApply').disabled = true;
+}
+
+function calibPress(tPerf) {
+  if (!calib || !calib.active) return;
+  const t = perfToAudioCalib(tPerf);
+  const comp = audioLatency() * 1000 + (Number(S.syncMs) || 0);   // 自动补偿已扣过，校准只测残余
+  for (let i = 0; i < calib.n; i++) {
+    const target = calib.t0 + i * calib.gap;
+    const off = (t - target) * 1000 - comp;
+    if (Math.abs(off) < 110) {
+      if (calib.byBeat[i] != null) return;
+      calib.byBeat[i] = off;
+      calib.offs.push(off);
+      if (calib.offs.length >= 8) {
+        const m = calib.offs.reduce((a, b) => a + b, 0) / calib.offs.length;
+        calib.measured = Math.round(m);
+        $('#calibVal').textContent = (m > 0 ? '+' : '') + Math.round(m);
+        $('#calibTip').textContent = m > 25 ? '你整体偏晚，建议应用此校准'
+          : m < -25 ? '你整体偏早' : '延迟很小，可以不使用校准';
+        $('#calibApply').disabled = false;
+      }
+      return;
+    }
+  }
+}
+function perfToAudioCalib(tPerf) {
+  if (!AC) return 0;
+  return tPerf / 1000 + (AC.currentTime - nowPerf() / 1000);
+}
+
+/* ---------------- 设置 UI ---------------- */
+function renderWeapons() {
+  const box = $('#wgrid');
+  const groups = [['light', '轻型弹药'], ['heavy', '重型弹药'], ['energy', '能量弹药'], ['free', '自由练习']];
+  const btn = w => {
+    const am = AMMO_META[w.ammo] || AMMO_META.free;
+    const sub = w.id === 'custom' ? 'BPM ' + S.customBpm : `${w.rpm} RPM`;
+    return `<button class="wbtn${w.id === S.weaponId ? ' on' : ''}" data-id="${w.id}">
+      <div class="nm"><i class="am" style="background:${am.color}"></i>${w.name}</div>
+      <div class="sub">${sub}</div>
+    </button>`;
+  };
+  box.innerHTML = groups.map(([g, label]) => {
+    const list = WEAPONS.filter(w => w.ammo === g);
+    if (!list.length) return '';
+    return `<div class="wgroup">${label}</div>` + list.map(btn).join('');
+  }).join('');
+  box.querySelectorAll('.wbtn').forEach(b => {
+    b.onclick = () => {
+      if (run.active) stopRun();
+      S.weaponId = b.dataset.id;
+      const w = currentWeapon();
+      if (w.id !== 'custom') {
+        S.pattern = (w.shots || []).join(' ');
+        $('#patternInput').value = S.pattern;
+      }
+      updateWeaponControls();
+      refreshWeaponMeta();
+      renderWeapons();
+      saveSettings();
+    };
+  });
+}
+
+function updateWeaponControls() {
+  const w = currentWeapon();
+  const isCustom = w.id === 'custom';
+  $('#customRow').style.display = isCustom ? 'flex' : 'none';
+  $('#bpmRange').style.display = isCustom ? '' : 'none';
+  $('#patternRow').style.display = isCustom ? 'none' : 'flex';
+  $('#magNotesRow').style.display = isCustom ? 'flex' : 'none';
+  $('#bpmRange').value = S.customBpm;
+}
+
+function refreshWeaponMeta() {
+  const w = currentWeapon();
+  const seq = buildSequence();
+  const perSeg = Math.round(seq.interval * 1000);
+  $('#wname').textContent = w.name;
+  const magTxt = `${Number(S.magNotes)} 拍/匣 ×${Number(S.mags)} · 换弹 ${(Number(S.reloadMs) / 1000).toFixed(1)}s · 预备 ${Number(S.prepBeats)} 拍 · ${Number(S.tempo).toFixed(2)}×`;
+  const magSize = (w.shots || []).reduce((a, b) => a + b, 0);
+  $('#wmeta').textContent = w.id === 'custom'
+    ? `BPM ${seq.bpm} · 每拍 ${Math.round(seq.perShot / seq.tempo)}ms · ${magTxt}`
+    : `${w.rpm} RPM · ${magSize} 发 · ${(w.shots || []).length} 段（约 ${perSeg}ms/段）· 换弹 ${(Number(S.reloadMs) / 1000).toFixed(1)}s · 预备 ${Number(S.prepBeats)} 拍 · ${Number(S.tempo).toFixed(2)}×`;
+  const win = windowsFor(seq.interval);
+  $('#windowInfo').textContent =
+    `PERFECT ±${Math.round(win.perfect)}ms · GREAT ±${Math.round(win.great)}ms · GOOD ±${Math.round(win.good)}ms`;
+  $('#bpmInfo').textContent = `${(60 / seq.interval).toFixed(1)} 拍/秒`;
+}
+
+function syncUIFromSettings() {
+  const w = currentWeapon();
+  $('#patternInput').value = w.id === 'custom' ? '' : (S.pattern || (w.shots || []).join(' '));
+  updateWeaponControls();
+  $('#bpmRange').value = S.customBpm;
+  $('#bpmVal').textContent = S.customBpm;
+  $('#magSel').value = String(S.magNotes);
+  $('#magCountSel').value = String(S.mags);
+  $('#reloadSel').value = String(S.reloadMs);
+  $('#prepSel').value = String(S.prepBeats);
+  document.querySelectorAll('#tempoSeg button').forEach(b => {
+    b.classList.toggle('on', Math.abs(Number(b.dataset.t) - Number(S.tempo)) < 1e-6);
+  });
+  $('#volRange').value = Math.round(S.volume * 100);
+  $('#volVal').textContent = Math.round(S.volume * 100) + '%';
+  $('#syncRange').value = String(Number(S.syncMs) || 0);
+  $('#syncVal').textContent = (Number(S.syncMs) || 0) + 'ms';
+  $('#chkHitSound').checked = S.hitSound;
+  $('#chkHoldTone').checked = S.holdTone !== false;
+  $('#chkCount').checked = S.countdown;
+  $('#chkInGame').checked = S.inGame;
+  document.querySelectorAll('#diffSeg button').forEach(b => b.classList.toggle('on', b.dataset.d === S.difficulty));
+  refreshWeaponMeta();
+  renderWeapons();
+}
+
+/* ---------------- 启动 ---------------- */
+function boot() {
+  loadSettings();
+  let runs = [];
+  try { runs = JSON.parse(localStorage.getItem('rst.runs') || '[]'); } catch (e) {}
+  renderRuns(runs);
+  syncUIFromSettings();
+  ovStatus('悬浮窗：未打开 · 画中画' + ('documentPictureInPicture' in window ? '支持' : '不支持（只能用普通弹窗，需桥接置顶）'));
+
+  $('#diffSeg').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    S.difficulty = b.dataset.d;
+    document.querySelectorAll('#diffSeg button').forEach(x => x.classList.toggle('on', x === b));
+    refreshWeaponMeta();
+    saveSettings();
+  });
+  $('#magSel').onchange = e => { S.magNotes = +e.target.value; refreshWeaponMeta(); saveSettings(); };
+  $('#magCountSel').onchange = e => { S.mags = +e.target.value; refreshWeaponMeta(); saveSettings(); };
+  $('#reloadSel').onchange = e => { S.reloadMs = +e.target.value; refreshWeaponMeta(); saveSettings(); };
+  $('#prepSel').onchange = e => { S.prepBeats = +e.target.value; refreshWeaponMeta(); saveSettings(); };
+  $('#tempoSeg').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    S.tempo = Number(b.dataset.t);
+    document.querySelectorAll('#tempoSeg button').forEach(x => x.classList.toggle('on', x === b));
+    refreshWeaponMeta();
+    saveSettings();
+  });
+  $('#patternInput').onchange = e => {
+    S.pattern = e.target.value;
+    const w = currentWeapon();
+    if (w.id !== 'custom') w.shots = parsePattern(e.target.value, w.shots || [4]);
+    $('#patternInput').value = (w.shots || []).join(' ');
+    refreshWeaponMeta();
+    renderWeapons();
+    saveSettings();
+  };
+  $('#bpmRange').oninput = e => {
+    S.customBpm = +e.target.value;
+    $('#bpmVal').textContent = S.customBpm;
+    refreshWeaponMeta();
+    renderWeapons();
+    saveSettings();
+  };
+  $('#volRange').oninput = e => {
+    setVolume(+e.target.value / 100);
+    $('#volVal').textContent = e.target.value + '%';
+    saveSettings();
+  };
+  $('#syncRange').oninput = e => {
+    S.syncMs = +e.target.value;
+    $('#syncVal').textContent = e.target.value + 'ms';
+    saveSettings();
+  };
+  $('#chkHitSound').onchange = e => { S.hitSound = e.target.checked; saveSettings(); };
+  $('#chkHoldTone').onchange = e => { S.holdTone = e.target.checked; saveSettings(); };
+  $('#chkCount').onchange = e => { S.countdown = e.target.checked; saveSettings(); };
+  $('#chkInGame').onchange = e => { S.inGame = e.target.checked; saveSettings(); };
+
+  $('#btnStart').onclick = () => { ensureAudio(); startRun(); };
+  $('#btnOverlay').onclick = () => { ensureAudio(); toggleOverlay(); };
+  $('#btnCalib').onclick = () => {
+    ensureAudio();
+    $('#calibSaved').textContent = S.calib;
+    $('#calibModal').classList.add('show');
+  };
+  $('#calibGo').onclick = () => startCalib();
+  $('#calibApply').onclick = () => {
+    if (calib && calib.measured != null) {
+      S.calib = calib.measured;
+      saveSettings();
+      $('#calibSaved').textContent = S.calib;
+    }
+    calib = null;
+    $('#calibModal').classList.remove('show');
+  };
+  $('#calibReset').onclick = () => {
+    S.calib = 0;
+    saveSettings();
+    $('#calibSaved').textContent = '0';
+    $('#calibVal').textContent = '—';
+    $('#calibApply').disabled = true;
+  };
+  $('#btnResClose').onclick = () => $('#resultModal').classList.remove('show');
+  $('#btnResAgain').onclick = () => {
+    $('#resultModal').classList.remove('show');
+    ensureAudio();
+    startRun();
+  };
+  document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => {
+    if (e.target === m && m.id !== 'calibModal') m.classList.remove('show');
+  }));
+  $('#btnBridgeRetry').onclick = () => probeBridge();
+  $('#calibModal').addEventListener('click', e => { if (e.target.id === 'calibModal') $('#calibModal').classList.remove('show'); });
+
+  window.addEventListener('keydown', handleKeyDown);
+  window.addEventListener('keyup', handleKeyUp);
+  probeBridge();
+  setInterval(probeBridge, 5000);
+
+  let lastBadge = '';
+  let lastBridgeTxt = '';
+  function loop() {
+    const t = audioNow();
+    if (run.active) {
+      tickMisses(t);
+      if (run.active) {
+        const left = run.t0 - t;
+        const ph = currentPhase(t);
+        const badge = t < run.t0
+          ? '倒计时 ' + Math.max(1, Math.ceil(left))
+          : ph
+            ? (ph.kind === 'reload'
+              ? '换弹 ' + ph.remain.toFixed(1) + 's'
+              : '准备 ' + Math.max(1, Math.ceil(ph.remain / Math.max(0.12, ph.beat))) + ' 拍')
+            : `进行中 ${run.results.length}/${run.notes.length}`;
+        if (badge !== lastBadge) { lastBadge = badge; setBadge(badge); }
+      }
+    }
+    if (BR.connected) {
+      const txt = BR.last
+        ? `最近按键：${BR.last.dir === 'L' ? 'A' : 'D'}  ${((nowPerf() - BR.last.at) / 1000).toFixed(1)}s 前`
+        : '等待按键…（按 A / D 测试）';
+      if (txt !== lastBridgeTxt) {
+        lastBridgeTxt = txt;
+        const el = document.getElementById('bridgeLast');
+        if (el) el.textContent = txt;
+      }
+    }
+    drawScene(sceneCanvas, false);
+    updateHud();
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  // 校准：用原生键盘（不影响主判定）
+  window.addEventListener('keydown', e => {
+    const dir = keyDir(e);
+    if (dir && calib && calib.active && !isTyping(e)) {
+      e.preventDefault();
+      calibPress(e.timeStamp || nowPerf());
+    }
+  });
+}
+boot();
+
+/* ---------------- 自检（?selftest） ---------------- */
+if (location.search.includes('selftest')) {
+  const out = [];
+  const ok = (name, cond, extra) => out.push((cond ? 'PASS ' : 'FAIL ') + name + (extra ? ' :: ' + extra : ''));
+  try {
+    // 自定义 BPM 模式做基础时序测试（8 拍 × 296.3ms）
+    S.magNotes = 8; S.mags = 1; S.tempo = 1; S.reloadMs = 2500; S.customBpm = 202.5;
+    S.startSide = 'L'; S.difficulty = 'std'; S.weaponId = 'custom'; S.pattern = '';
+    const seq = buildSequence();
+    ok('sequence count', seq.notes.length === 8, seq.notes.length);
+    ok('first at 0', Math.abs(seq.notes[0].at) < 1e-9);
+    ok('dirs alternate', seq.notes.map(n => n.dir).join('') === 'LRLRLRLR');
+    ok('interval ~296', Math.abs(seq.interval - 0.2963) < 0.01, seq.interval.toFixed(4));
+
+    // 文档 pattern：R-301 = 12发→ / 7发← / 12发→
+    S.weaponId = 'r301'; S.mags = 1;
+    const seqR = buildSequence();
+    ok('r301 3 segs', seqR.notes.length === 3, seqR.notes.length);
+    ok('r301 dirs RLR', seqR.notes.map(n => n.dir).join('') === 'RLR');
+    ok('r301 first 0.889s', Math.abs(seqR.notes[0].dur - 0.8889) < 0.01, seqR.notes[0].dur.toFixed(3));
+
+    S.weaponId = 'custom'; S.magNotes = 4; S.mags = 2; S.prepBeats = 3;
+    const seq2 = buildSequence();
+    const beat2 = seq2.mags[0].beat;
+    ok('gap+prep inserted', Math.abs(seq2.notes[4].at - (4 * 0.2963 + 2.5 + 3 * beat2)) < 0.03, seq2.notes[4].at.toFixed(3));
+    ok('prep starts after reload', Math.abs(seq2.mags[0].prepStart - (4 * 0.2963 + 2.5)) < 0.03, seq2.mags[0].prepStart.toFixed(3));
+    ok('gap notes count', seq2.notes.length === 8, seq2.notes.length);
+    S.magNotes = 8; S.mags = 1;
+    ok('windows cap', windowsFor(0.296).good <= 0.296 * 1000 * 0.45 + 1e-9);
+    ok('grade perfect', gradeFor(30, { perfect: 40, great: 80, good: 120 }) === 'perfect');
+    ok('grade good', gradeFor(100, { perfect: 40, great: 80, good: 120 }) === 'good');
+    ok('grade none', gradeFor(150, { perfect: 40, great: 80, good: 120 }) === null);
+
+    // Hemlok Burst：10 段 × 3 发，方向两两一组
+    S.weaponId = 'hemlok'; S.mags = 1; S.tempo = 1;
+    const seq3 = buildSequence();
+    ok('hemlok 10 segs', seq3.notes.length === 10, seq3.notes.length);
+    ok('hemlok dirs', seq3.notes.map(n => n.dir).join('') === 'LLRRLLRRLL', seq3.notes.map(n => n.dir).join(''));
+    ok('hemlok seg dur 0.379', Math.abs(seq3.notes[0].dur - 0.379) < 0.02, seq3.notes[0].dur.toFixed(3));
+
+    // 长段武器（>12 发）也要能用
+    S.weaponId = 'lstar'; S.mags = 1;
+    const seqL = buildSequence();
+    ok('lstar 2 segs', seqL.notes.length === 2, seqL.notes.length);
+    ok('lstar 36-shot seg 3.6s', Math.abs(seqL.notes[1].dur - 3.6) < 0.02, seqL.notes[1].dur.toFixed(3));
+    S.weaponId = 'custom'; S.magNotes = 8; S.mags = 1;
+
+    run.notes = seq.notes; run.t0 = 0; run.offset = 0;
+    run.active = true; run.finished = false;
+    run.counts = { perfect: 0, great: 0, good: 0, miss: 0, wrong: 0, stray: 0, broken: 0 };
+    run.results = []; run.effects = []; run.win = windowsFor(seq.interval);
+    run.combo = 0; run.maxCombo = 0;
+
+    onPress('L', 5);                 // note0  +5ms  perfect，按住
+    onRelease('L', 290);             // 296.3ms 的段，290 松手 -> 覆盖 96%
+    ok('hold released', run.notes[0].released === true);
+    ok('coverage ~0.96', Math.abs(run.notes[0].coverage - 0.961) < 0.03, (run.notes[0].coverage || 0).toFixed(3));
+
+    onPress('R', 296.3 - 12);        // note1  -12ms perfect
+    onRelease('R', 430);             // 只按住 146ms / 296ms = 49% -> 断按
+    ok('broken x1', run.counts.broken === 1, JSON.stringify(run.counts));
+
+    onPress('L', 592.6 + 50);        // note2  +50ms great
+    onPress('L', 888.9 + 8);         // note3 该按 D -> 错边
+    onPress('R', 1333);              // 两拍正中间 -> 空拍
+
+    const c = run.counts;
+    ok('perfect x2', c.perfect === 2, JSON.stringify(c));
+    ok('great x1', c.great === 1, JSON.stringify(c));
+    ok('wrong x1', c.wrong === 1, JSON.stringify(c));
+    ok('stray x1', c.stray === 1, JSON.stringify(c));
+    ok('combo reset by stray', run.combo === 0, run.combo);
+
+    // 关键修复：一次乱按不能把后面的拍吞掉
+    S.weaponId = 'r301'; S.mags = 1; S.pattern = '';
+    const resetRun = () => {
+      const s = buildSequence();          // 每次重新生成，避免复用已判定的 note
+      run.notes = s.notes; run.t0 = 0; run.offset = 0; run.active = true; run.finished = false;
+      run.counts = { perfect: 0, great: 0, good: 0, miss: 0, wrong: 0, stray: 0, broken: 0 };
+      run.results = []; run.effects = []; run.win = windowsFor(s.interval);
+      run.interval = s.interval; run.combo = 0; run.maxCombo = 0;
+    };
+    resetRun();
+    onPress('R', 700);                       // 方向错 + 离拍太远 -> 空拍
+    ok('far wrong press is stray', run.counts.stray === 1, JSON.stringify(run.counts));
+    ok('next note not eaten', !run.notes[1].resolved);
+    onPress('L', 888.9 + 10);                // 下一拍正常按
+    ok('next note still counts', run.notes[1].grade === 'perfect', run.notes[1].grade);
+
+    resetRun();
+    onPress('L', 888.9 - 130);               // 提前 130ms 进入 -> 仍算命中（GOOD）
+    ok('early entry counts', run.notes[1].grade === 'good', run.notes[1].grade + ' ' + Math.round(run.notes[1].offset));
+
+    const acc = accuracy();
+    ok('accuracy in range', acc >= 0 && acc <= 100, acc.toFixed(1));
+  } catch (e) {
+    out.push('ERROR ' + (e && e.stack || e));
+  }
+  document.title = 'SELFTEST ' + (out.some(l => l.startsWith('FAIL') || l.startsWith('ERROR')) ? 'FAIL' : 'PASS');
+  const pre = document.createElement('pre');
+  pre.id = 'selftest';
+  pre.textContent = out.join('\n');
+  pre.style.cssText = 'position:fixed;left:0;top:0;z-index:999;background:#000;color:#0f0;font:12px monospace;padding:8px';
+  document.body.appendChild(pre);
+}
+
+</script>
+</body>
+</html>
